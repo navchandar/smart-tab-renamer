@@ -36,6 +36,7 @@
       useBookmarkTitle: true,
       persistentEnforcement: true,
       autoCleanOldManualsDays: 30,
+      autoGroupTabs: false, // Opt-in: move tabs into the tab group named on their rule
     },
   };
 

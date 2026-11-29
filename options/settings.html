@@ -2,10 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Smart Tab Renamer - Settings</title>
     <link rel="stylesheet" href="settings.css" />
   </head>
   <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+
     <div class="app-layout">
       <!-- Header -->
       <header class="app-header">
@@ -14,210 +17,321 @@
           <div>
             <h1>Smart Tab Renamer</h1>
             <p class="subtitle">
-              Fast, persistent tab title automation & organization
+              Fast, persistent tab title automation &amp; organization
             </p>
           </div>
         </div>
         <div class="header-badges">
           <span class="badge" id="syncStatusBadge">Sync: Active</span>
-          <span class="badge badge-info" id="ruleCountBadge">0 Rules</span>
+          <span class="badge badge-info" id="ruleCountBadge">0 rules</span>
         </div>
       </header>
 
-      <main class="app-content">
-        <!-- Section 1: Quick Rules (Non-technical friendly) -->
-        <section class="card">
+      <main id="main" class="app-content" tabindex="-1">
+        <!-- Section 1: Rules -->
+        <section class="card" aria-labelledby="rulesHeading">
           <div class="card-header">
-            <h2>Quick Rules</h2>
+            <h2 id="rulesHeading">Rules</h2>
             <p class="section-desc">
-              Create fast site-to-title rules without dealing with regular
-              expressions.
+              A rule renames every tab from a website. Enter the website and
+              the title you want.
             </p>
           </div>
-          <form id="quickRuleForm" class="grid-form">
-            <div class="form-group">
-              <label for="quickSite">Match Domain or Site</label>
-              <input
-                type="text"
-                id="quickSite"
-                placeholder="e.g. github.com or jira.company.com"
-                required
-              />
-            </div>
-            <div class="form-group">
-              <label for="quickTitle">Custom Title</label>
-              <input
-                type="text"
-                id="quickTitle"
-                placeholder="e.g. GitHub"
-                required
-              />
-            </div>
-            <div class="form-group">
-              <label for="quickContainer">Container Scope</label>
-              <select id="quickContainer">
-                <option value="any">Any Container</option>
-              </select>
-            </div>
-            <div class="form-group submit-group">
-              <button
-                type="submit"
-                class="btn btn-primary"
-                id="addQuickRuleBtn"
-              >
-                Add Quick Rule
-              </button>
-            </div>
-          </form>
-        </section>
 
-        <!-- Section 2: Advanced Rules Engine -->
-        <section class="card">
-          <div class="card-header flex-between">
-            <div>
-              <h2>Advanced Rules</h2>
-              <p class="section-desc">
-                Regex, path prefixes, template tokens (%title%, %container%),
-                and priority ordering.
-              </p>
-            </div>
-            <button class="btn btn-secondary" id="toggleAdvFormBtn">
-              + Create Advanced Rule
-            </button>
-          </div>
+          <!-- One form to add a rule or edit an existing one -->
+          <form
+            id="ruleForm"
+            class="rule-editor"
+            aria-labelledby="ruleFormTitle"
+            novalidate
+          >
+            <h3 id="ruleFormTitle" class="editor-title">Add a rule</h3>
 
-          <!-- Hidden / Collapsible Advanced Rule Form -->
-          <div id="advRuleFormContainer" class="collapsible-panel hidden">
-            <form id="advRuleForm" class="adv-form">
-              <div class="form-row">
-                <div class="form-group col-3">
-                  <label for="advType">Rule Type</label>
-                  <select id="advType">
-                    <option value="exact">Exact URL (Priority 10)</option>
-                    <option value="prefix">Path Prefix (Priority 20)</option>
-                    <option value="domain">Domain (Priority 30)</option>
+            <div class="editor-basic">
+              <div class="form-group">
+                <label for="rulePattern" id="rulePatternLabel">Website</label>
+                <input
+                  type="text"
+                  id="rulePattern"
+                  placeholder="e.g. github.com"
+                  autocomplete="off"
+                  spellcheck="false"
+                  aria-required="true"
+                  aria-describedby="rulePatternHelp rulePatternError"
+                />
+                <p class="field-help" id="rulePatternHelp">
+                  The website, such as github.com.
+                </p>
+                <p class="field-error" id="rulePatternError" role="alert"></p>
+              </div>
+
+              <div class="form-group">
+                <label for="ruleTitle">Tab title</label>
+                <input
+                  type="text"
+                  id="ruleTitle"
+                  placeholder="e.g. GitHub"
+                  autocomplete="off"
+                  aria-required="true"
+                  aria-describedby="ruleTitleError"
+                />
+                <div class="field-help" id="ruleTitleHelp">
+                  <span id="tokenGroupLabel">Add to the title:</span>
+                  <span
+                    class="token-row"
+                    role="group"
+                    aria-labelledby="tokenGroupLabel"
+                  >
+                    <button
+                      type="button"
+                      class="token-btn"
+                      data-token="%title%"
+                      title="Inserts %title%"
+                    >
+                      Page title
+                    </button>
+                    <button
+                      type="button"
+                      class="token-btn"
+                      data-token="%hostname%"
+                      title="Inserts %hostname%"
+                    >
+                      Website name
+                    </button>
+                    <button
+                      type="button"
+                      class="token-btn"
+                      data-token="%path%"
+                      title="Inserts %path%"
+                    >
+                      Page path
+                    </button>
+                    <button
+                      type="button"
+                      class="token-btn"
+                      data-token="%container%"
+                      title="Inserts %container%"
+                    >
+                      Container name
+                    </button>
+                  </span>
+                </div>
+                <p class="field-error" id="ruleTitleError" role="alert"></p>
+              </div>
+            </div>
+
+            <!-- Everything optional lives here, closed by default -->
+            <details id="ruleMoreOptions" class="more-options">
+              <summary>
+                <span class="summary-label">More options</span>
+                <span class="summary-hint"
+                  >match type, container, tab group, priority, test</span
+                >
+              </summary>
+
+              <div class="options-grid">
+                <div class="form-group">
+                  <label for="ruleType">Match</label>
+                  <select id="ruleType" aria-describedby="ruleTypeHelp">
+                    <option value="domain">A website</option>
                     <option value="subdomain">
-                      Subdomain Wildcard (Priority 40)
+                      A website and all its subdomains
                     </option>
+                    <option value="prefix">
+                      Pages whose address starts with…
+                    </option>
+                    <option value="exact">One exact page</option>
                     <option value="regex">
-                      Regular Expression (Priority 50)
+                      A regular expression (advanced)
                     </option>
                   </select>
+                  <p class="field-help" id="ruleTypeHelp">
+                    Decides how the address above is compared with a tab.
+                  </p>
                 </div>
-                <div class="form-group col-6">
-                  <label for="advPattern">Match Pattern</label>
-                  <input
-                    type="text"
-                    id="advPattern"
-                    placeholder="e.g. https://jira.com/browse/PROJECT-(\d+)"
-                    required
-                  />
-                  <div class="field-error" id="advPatternError"></div>
-                </div>
-                <div class="form-group col-3">
-                  <label for="advContainer">Container</label>
-                  <select id="advContainer">
+
+                <div class="form-group">
+                  <label for="ruleContainer">Container</label>
+                  <select id="ruleContainer" aria-describedby="ruleContainerHelp">
                     <option value="any">Any Container</option>
                   </select>
+                  <p class="field-help" id="ruleContainerHelp">
+                    Limit the rule to tabs in one Firefox container.
+                  </p>
+                </div>
+
+                <div class="form-group">
+                  <label for="rulePriority">Priority</label>
+                  <input
+                    type="number"
+                    id="rulePriority"
+                    min="1"
+                    max="999"
+                    step="1"
+                    value="30"
+                    inputmode="numeric"
+                    aria-describedby="rulePriorityHelp"
+                  />
+                  <p class="field-help" id="rulePriorityHelp">
+                    When several rules match a tab, the lowest number wins. Set
+                    for you from the match type.
+                  </p>
                 </div>
               </div>
 
-              <div class="form-row">
-                <div class="form-group col-8">
-                  <label for="advReplacement">Title Replacement Template</label>
-                  <input
-                    type="text"
-                    id="advReplacement"
-                    placeholder="e.g. [%container%] Ticket #$1 - %title%"
-                    required
-                  />
-                  <div class="token-helper">
-                    Tokens: <code>%title%</code> <code>%hostname%</code>
-                    <code>%path%</code> <code>%container%</code>
-                    <code>$1..$9</code>
+              <fieldset class="option-fieldset">
+                <legend>Tab group</legend>
+                <div id="groupFields" class="options-grid">
+                  <div class="form-group span-2">
+                    <label for="ruleGroupTitle">Group name</label>
+                    <input
+                      type="text"
+                      id="ruleGroupTitle"
+                      list="ruleGroupList"
+                      placeholder="e.g. Work"
+                      autocomplete="off"
+                      aria-describedby="ruleGroupHelp"
+                    />
+                    <datalist id="ruleGroupList"></datalist>
+                    <p class="field-help" id="ruleGroupHelp">
+                      Matching tabs are moved into this group. It is created if
+                      it does not exist. Leave blank for no group.
+                    </p>
+                  </div>
+                  <div class="form-group">
+                    <label for="ruleGroupColor">Group color</label>
+                    <select id="ruleGroupColor">
+                      <option value="blue">Blue</option>
+                      <option value="cyan">Cyan</option>
+                      <option value="grey">Grey</option>
+                      <option value="green">Green</option>
+                      <option value="orange">Orange</option>
+                      <option value="pink">Pink</option>
+                      <option value="purple">Purple</option>
+                      <option value="red">Red</option>
+                      <option value="yellow">Yellow</option>
+                    </select>
                   </div>
                 </div>
-                <div class="form-group col-4 submit-group">
-                  <button
-                    type="submit"
-                    class="btn btn-primary"
-                    id="saveAdvRuleBtn"
-                  >
-                    Save Rule
+                <p id="groupOffNote" class="field-help" hidden>
+                  <span id="groupOffText"></span>
+                  <button type="button" class="link-btn" id="groupEnableLink">
+                    Go to that setting
                   </button>
-                  <button
-                    type="button"
-                    class="btn btn-secondary"
-                    id="cancelAdvRuleBtn"
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </div>
+                </p>
+              </fieldset>
 
-              <!-- Live Rule Testing Sandbox -->
-              <div class="test-sandbox">
-                <div class="sandbox-title">
-                  Interactive Regex & Template Tester
-                </div>
-                <div class="form-row">
-                  <div class="form-group col-6">
+              <fieldset class="option-fieldset test-sandbox">
+                <legend>Try the rule</legend>
+                <div class="options-grid two-col">
+                  <div class="form-group">
+                    <label for="testInputUrl">Sample page address</label>
                     <input
                       type="text"
                       id="testInputUrl"
-                      placeholder="Paste sample URL to test..."
+                      placeholder="e.g. https://github.com/mozilla/web-ext"
+                      autocomplete="off"
+                      spellcheck="false"
                     />
                   </div>
-                  <div class="form-group col-6">
+                  <div class="form-group">
+                    <label for="testInputTitle">Sample page title</label>
                     <input
                       type="text"
                       id="testInputTitle"
-                      placeholder="Sample webpage <title>..."
+                      placeholder="e.g. mozilla/web-ext"
+                      autocomplete="off"
                     />
                   </div>
                 </div>
-                <div class="sandbox-result">
-                  <span>Resulting Title:</span>
-                  <strong id="testLiveOutput"
-                    >(enter pattern and test values)</strong
+                <p class="sandbox-result">
+                  <span id="testOutputLabel">Resulting tab title:</span>
+                  <output
+                    id="testLiveOutput"
+                    for="rulePattern ruleTitle testInputUrl testInputTitle"
+                    aria-labelledby="testOutputLabel"
+                    >Enter a sample page address to see the result.</output
                   >
-                </div>
-              </div>
-            </form>
+                </p>
+              </fieldset>
+            </details>
+
+            <div class="editor-actions">
+              <button type="submit" class="btn btn-primary" id="saveRuleBtn">
+                Add rule
+              </button>
+              <button
+                type="button"
+                class="btn btn-secondary"
+                id="cancelRuleBtn"
+                hidden
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+
+          <!-- Existing rules -->
+          <div class="list-header">
+            <h3 id="rulesListHeading">Your rules</h3>
+            <div class="rules-notice" id="rulesNotice" role="status">
+              <span id="rulesNoticeText"></span>
+              <button type="button" class="link-btn" id="rulesUndoBtn" hidden>
+                Undo
+              </button>
+            </div>
           </div>
 
-          <!-- Rules Filter Toolbar -->
-          <div class="filter-toolbar">
-            <input
-              type="text"
-              id="searchRulesInput"
-              placeholder="Search rules by pattern or title..."
-            />
-            <select id="filterTypeSelect">
-              <option value="all">All Match Types</option>
-              <option value="exact">Exact URL</option>
-              <option value="prefix">Path Prefix</option>
-              <option value="domain">Domain</option>
-              <option value="subdomain">Subdomain</option>
-              <option value="regex">Regex</option>
-            </select>
-            <select id="filterContainerSelect">
-              <option value="all">All Containers</option>
-            </select>
+          <div class="filter-toolbar" id="filterToolbar">
+            <div class="form-group grow">
+              <label for="searchRulesInput" class="visually-hidden"
+                >Search rules</label
+              >
+              <input
+                type="text"
+                id="searchRulesInput"
+                placeholder="Search rules…"
+                autocomplete="off"
+              />
+            </div>
+            <div class="form-group">
+              <label for="filterTypeSelect" class="visually-hidden"
+                >Filter by match type</label
+              >
+              <select id="filterTypeSelect">
+                <option value="all">All match types</option>
+                <option value="domain">Website</option>
+                <option value="subdomain">Subdomains</option>
+                <option value="prefix">Starts with</option>
+                <option value="exact">Exact page</option>
+                <option value="regex">Regular expression</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="filterContainerSelect" class="visually-hidden"
+                >Filter by container</label
+              >
+              <select id="filterContainerSelect">
+                <option value="all">All Containers</option>
+              </select>
+            </div>
           </div>
 
-          <!-- Rules Table -->
-          <div class="table-responsive">
+          <div
+            class="table-responsive"
+            role="region"
+            aria-labelledby="rulesListHeading"
+            tabindex="0"
+          >
             <table class="rules-table">
               <thead>
                 <tr>
-                  <th style="width: 60px">Active</th>
-                  <th style="width: 110px">Type</th>
-                  <th>Pattern</th>
-                  <th>Replacement Template</th>
-                  <th style="width: 110px">Container</th>
-                  <th style="width: 80px">Priority</th>
-                  <th style="width: 140px">Actions</th>
+                  <th scope="col" class="col-on">On</th>
+                  <th scope="col">Matches</th>
+                  <th scope="col">Tab title</th>
+                  <th scope="col">Options</th>
+                  <th scope="col" class="col-priority">Priority</th>
+                  <th scope="col" class="col-actions">Actions</th>
                 </tr>
               </thead>
               <tbody id="rulesTableBody">
@@ -227,40 +341,89 @@
           </div>
         </section>
 
-        <!-- Section 3: Preferences & Administration -->
-        <section class="card">
+        <!-- Section 2: Preferences -->
+        <section class="card" aria-labelledby="prefsHeading">
           <div class="card-header">
-            <h2>Preferences</h2>
+            <h2 id="prefsHeading">Preferences</h2>
             <p class="section-desc">
-              Manage backups, bookmark integrations, and prefs.
+              Changes are saved as soon as you make them.
+              <span id="prefsStatus" role="status" class="saved-note"></span>
             </p>
           </div>
 
           <div class="pref-grid">
-            <label class="toggle-control">
-              <input type="checkbox" id="prefBookmarkNaming" />
-              <span class="toggle-slider"></span>
-              <span class="toggle-label"
-                >Enable Bookmark-Based Naming (falls back to bookmark title
-                before rules)</span
-              >
-            </label>
-            <label class="toggle-control">
-              <input type="checkbox" id="prefPersistentEnforcement" checked />
-              <span class="toggle-slider"></span>
-              <span class="toggle-label"
-                >Strict Mutation Enforcement (blocks SPAs like Jira/Teams from
-                overwriting title)</span
-              >
-            </label>
-            <div class="pref-row-control">
-              <div class="pref-label-group">
-                <label for="prefAutoCleanDays" class="control-heading"
-                  >Auto-clean Stale Tab Names</label
+            <div class="pref-row">
+              <div class="pref-text">
+                <label for="prefBookmarkNaming" class="pref-title"
+                  >Use bookmark names</label
                 >
-                <p class="control-description">
-                  Automatically delete tab renames for pages you haven't visited
-                  in a period.
+                <p class="pref-desc" id="prefBookmarkNamingDesc">
+                  If a page is bookmarked, its tab takes the bookmark's name
+                  before any rule is applied.
+                </p>
+              </div>
+              <span class="switch">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  id="prefBookmarkNaming"
+                  aria-describedby="prefBookmarkNamingDesc"
+                />
+                <span class="switch-track" aria-hidden="true"></span>
+              </span>
+            </div>
+
+            <div class="pref-row">
+              <div class="pref-text">
+                <label for="prefPersistentEnforcement" class="pref-title"
+                  >Keep titles locked</label
+                >
+                <p class="pref-desc" id="prefPersistentEnforcementDesc">
+                  Stops sites such as Jira or Teams from changing a renamed
+                  tab's title back.
+                </p>
+              </div>
+              <span class="switch">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  id="prefPersistentEnforcement"
+                  aria-describedby="prefPersistentEnforcementDesc"
+                  checked
+                />
+                <span class="switch-track" aria-hidden="true"></span>
+              </span>
+            </div>
+
+            <div class="pref-row">
+              <div class="pref-text">
+                <label for="prefAutoGroupTabs" class="pref-title"
+                  >Move matching tabs into tab groups</label
+                >
+                <p class="pref-desc" id="prefAutoGroupTabsDesc">
+                  Lets a rule name a tab group. Tabs that match the rule are
+                  moved into that group.
+                </p>
+              </div>
+              <span class="switch">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  id="prefAutoGroupTabs"
+                  aria-describedby="prefAutoGroupTabsDesc"
+                />
+                <span class="switch-track" aria-hidden="true"></span>
+              </span>
+            </div>
+
+            <div class="pref-row">
+              <div class="pref-text">
+                <label for="prefAutoCleanDays" class="pref-title"
+                  >Forget old manual tab names</label
+                >
+                <p class="pref-desc" id="prefAutoCleanDaysDesc">
+                  Deletes names you gave to pages you have not visited for this
+                  many days. Enter 0 to keep them forever.
                 </p>
               </div>
               <div class="pref-input-wrapper">
@@ -271,47 +434,76 @@
                   max="365"
                   step="1"
                   value="30"
+                  inputmode="numeric"
+                  aria-describedby="prefAutoCleanDaysDesc"
                 />
-                <span class="input-suffix">days</span>
+                <span class="input-suffix" aria-hidden="true">days</span>
               </div>
             </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Backup & reset -->
+        <section class="card" aria-labelledby="backupHeading">
+          <div class="card-header">
+            <h2 id="backupHeading">Backup and reset</h2>
+            <p class="section-desc">
+              Save your rules to a file, restore them, or start over.
+            </p>
           </div>
 
           <div class="admin-actions">
             <div class="action-block">
-              <h3>Export Configuration</h3>
-              <p>
-                Save all rules, templates, and preferences to a portable JSON
-                file.
+              <h3>Export</h3>
+              <p id="exportDesc">
+                Saves all rules and preferences to a JSON file.
               </p>
-              <button class="btn btn-secondary" id="exportBtn">
-                Export JSON
+              <button
+                type="button"
+                class="btn btn-secondary"
+                id="exportBtn"
+                aria-describedby="exportDesc"
+              >
+                Export to file
               </button>
             </div>
 
             <div class="action-block">
-              <h3>Import Configuration</h3>
-              <p>
-                Restore rules from an exported JSON backup with schema
-                verification.
+              <h3>Import</h3>
+              <p id="importDesc">
+                Replaces your rules with the ones in an exported JSON file.
               </p>
               <input
                 type="file"
                 id="importFileInput"
                 accept=".json"
-                style="display: none"
+                hidden
+                tabindex="-1"
               />
-              <button class="btn btn-secondary" id="importBtn">
-                Import JSON...
+              <button
+                type="button"
+                class="btn btn-secondary"
+                id="importBtn"
+                aria-describedby="importDesc"
+              >
+                Import from file…
               </button>
             </div>
 
             <div class="action-block danger-block">
-              <h3>Reset Configuration</h3>
-              <p>
-                Erase all custom rules and restore factory default settings.
+              <h3>Reset</h3>
+              <p id="resetDesc">
+                Deletes every rule and manual tab name. You will be asked to
+                confirm.
               </p>
-              <button class="btn btn-danger" id="resetBtn">Reset All</button>
+              <button
+                type="button"
+                class="btn btn-danger"
+                id="resetBtn"
+                aria-describedby="resetDesc"
+              >
+                Reset everything…
+              </button>
             </div>
           </div>
         </section>

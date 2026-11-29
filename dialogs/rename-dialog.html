@@ -2,44 +2,61 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Rename Tab</title>
     <link rel="stylesheet" href="rename-dialog.css" />
   </head>
   <body>
-    <div class="dialog-container">
+    <main class="dialog-container">
       <div class="dialog-header">
         <div class="brand">
-          <img src="../icons/icon.svg" class="logo" alt="Icon" />
-          <h3>Rename Tab</h3>
+          <img src="../icons/icon.svg" class="logo" alt="" />
+          <h1>Rename Tab</h1>
         </div>
-        <span id="containerBadge" class="badge">Default</span>
+        <span class="badge">
+          <span class="visually-hidden">Container: </span
+          ><span id="containerBadge">Default</span>
+        </span>
       </div>
 
       <div class="field-group">
-        <label for="currentUrl">Page URL</label>
-        <input type="text" id="currentUrl" readonly spellcheck="false" />
-      </div>
-
-      <div class="field-group">
-        <label for="customTitleInput">Custom Tab Name</label>
+        <label for="customTitleInput">Tab name</label>
         <input
           type="text"
           id="customTitleInput"
-          placeholder="Enter custom title..."
+          placeholder="Enter a name for this tab"
+          aria-describedby="customTitleHint"
+          autocomplete="off"
           autofocus
         />
-        <div class="hint">Leaves original website intact if blank.</div>
+        <p class="hint" id="customTitleHint">
+          Leave blank to keep the page's own title.
+        </p>
+      </div>
+
+      <div class="field-group">
+        <label for="currentUrl">Page address (cannot be changed)</label>
+        <input
+          type="text"
+          id="currentUrl"
+          readonly
+          spellcheck="false"
+        />
       </div>
 
       <div class="actions">
-        <button id="clearBtn" class="btn btn-secondary">Clear</button>
-        <button id="saveBtn" class="btn btn-primary">Apply</button>
+        <button type="button" id="clearBtn" class="btn btn-secondary">
+          Remove name
+        </button>
+        <button type="button" id="saveBtn" class="btn btn-primary">
+          Apply
+        </button>
       </div>
 
       <div class="footer-links">
-        <a href="#" id="openOptionsLink">Open All Rules & Settings →</a>
+        <a href="#" id="openOptionsLink">Open all rules and settings</a>
       </div>
-    </div>
+    </main>
     <script src="rename-dialog.js"></script>
   </body>
 </html>

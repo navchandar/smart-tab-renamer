@@ -1,61 +1,57 @@
 /* ==========================================================================
    Smart Tab Renamer - Rename Dialog Styles
-   Features: Soft gradients, responsive card layout, automatic dark/light theme
+   Light/dark auto-switching. Colors are chosen for WCAG contrast.
    ========================================================================== */
 
 :root {
   /* Light Theme (Default) */
-  --bg-canvas: #f8fafc;
-  --bg-gradient: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
+  --bg-main: #f8fafc;
   --bg-card: #ffffff;
+  --bg-card-subtle: #f5f8fb;
   --bg-input: #ffffff;
-  --border-subtle: #e2e8f0;
-  --border-hover: #cbd5e1;
+  --border-color: #cbd5e1; /* Decorative dividers only */
+  --border-strong: #64748b; /* Edges of inputs and buttons */
   --text-main: #0f172a;
-  --text-muted: #64748b;
+  --text-muted: #3f4b5e;
 
-  /* Accents & Gradients */
-  --accent-primary: #0284c7;
-  --accent-hover: #0369a1;
-  --accent-gradient: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
-  --accent-glow: rgba(14, 165, 233, 0.25);
-  --badge-bg: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
-  --badge-text: #0369a1;
+  --accent-primary: #075985;
+  --accent-from: #075985;
+  --accent-to: #1e40af;
+  --on-accent: #ffffff;
+  --accent-soft: #f0f9ff;
+  --focus-ring: #1d4ed8;
+
+  --badge-bg: #e0f2fe;
+  --badge-text: #0c4a6e;
   --badge-border: #7dd3fc;
 
-  /* Shadows */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-card: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
-  --danger: #ef4444;
 }
 
 /* Automatic Dark Mode Detection */
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg-canvas: #090d16;
-    --bg-gradient: linear-gradient(145deg, #0f172a 0%, #090d16 100%);
-    --bg-card: #131d31;
+    --bg-main: #0b1120;
+    --bg-card: #1a2436;
+    --bg-card-subtle: #131c2c;
     --bg-input: #0b1120;
-    --border-subtle: #1e293b;
-    --border-hover: #334155;
+    --border-color: #334155;
+    --border-strong: #94a3b8;
     --text-main: #f8fafc;
-    --text-muted: #94a3b8;
+    --text-muted: #cbd5e1;
 
-    --accent-primary: #38bdf8;
-    --accent-hover: #0ea5e9;
-    --accent-gradient: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
-    --accent-glow: rgba(56, 189, 248, 0.2);
-    --badge-bg: linear-gradient(
-      135deg,
-      rgba(14, 165, 233, 0.15) 0%,
-      rgba(37, 99, 235, 0.15) 100%
-    );
-    --badge-text: #38bdf8;
-    --badge-border: rgba(56, 189, 248, 0.3);
+    --accent-primary: #7dd3fc;
+    --accent-from: #38bdf8;
+    --accent-to: #60a5fa;
+    --on-accent: #020617;
+    --accent-soft: #16283d;
+    --focus-ring: #7dd3fc;
+
+    --badge-bg: #16324a;
+    --badge-text: #bae6fd;
+    --badge-border: #0369a1;
 
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-    --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
-    --danger: #f87171;
   }
 }
 
@@ -69,14 +65,32 @@
   -webkit-font-smoothing: antialiased;
 }
 
+html {
+  color-scheme: light dark;
+}
+
 body {
-  width: 320px;
-  background: var(--bg-canvas);
-  background-image: var(--bg-gradient);
+  width: 340px;
+  background: var(--bg-main);
   color: var(--text-main);
-  font-size: 13px;
-  line-height: 1.4;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
   overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Keyboard focus: one strong, consistent ring on every control */
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .dialog-container {
@@ -88,6 +102,7 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
   margin-bottom: 14px;
 }
 
@@ -100,11 +115,10 @@ body {
 .logo {
   width: 22px;
   height: 22px;
-  filter: drop-shadow(0 2px 4px var(--accent-glow));
 }
 
-h3 {
-  font-size: 14px;
+h1 {
+  font-size: 16px;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
@@ -115,125 +129,131 @@ h3 {
   color: var(--badge-text);
   padding: 3px 9px;
   border-radius: 12px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.02em;
 }
 
 /* Inputs */
 .field-group {
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 label {
   display: block;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--text-muted);
+  color: var(--text-main);
   margin-bottom: 5px;
 }
 
 input[type="text"] {
   width: 100%;
+  min-height: 38px;
   background: var(--bg-input);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
   color: var(--text-main);
-  padding: 9px 11px;
-  font-size: 13px;
-  outline: none;
+  padding: 8px 11px;
+  font-size: 14px;
   box-shadow: var(--shadow-sm);
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
 }
 
-input[type="text"]:focus {
-  border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px var(--accent-glow);
+/* Readable, but italic so a hint is not mistaken for entered text */
+input::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+  font-style: italic;
 }
 
 input[readonly] {
-  background: rgba(0, 0, 0, 0.03);
+  background: var(--bg-card-subtle);
   color: var(--text-muted);
   border-style: dashed;
+  box-shadow: none;
   cursor: default;
 }
 
-@media (prefers-color-scheme: dark) {
-  input[readonly] {
-    background: rgba(255, 255, 255, 0.03);
-  }
-}
-
 .hint {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--text-muted);
-  margin-top: 4px;
+  margin-top: 5px;
 }
 
 /* Actions */
 .actions {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 16px;
 }
 
 .btn {
-  padding: 8px 14px;
+  min-height: 36px;
+  padding: 7px 14px;
   border-radius: 7px;
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
-  border: none;
-  transition: all 0.2s ease;
+  border: 1px solid transparent;
+  transition:
+    background-color 0.15s ease,
+    filter 0.15s ease;
 }
 
 .btn-primary {
-  background: var(--accent-gradient);
-  color: #ffffff;
-  box-shadow: 0 2px 8px var(--accent-glow);
+  background: linear-gradient(
+    135deg,
+    var(--accent-from) 0%,
+    var(--accent-to) 100%
+  );
+  color: var(--on-accent);
 }
 
 .btn-primary:hover {
-  filter: brightness(1.08);
-  transform: translateY(-1px);
-}
-
-.btn-primary:active {
-  transform: translateY(0);
+  filter: brightness(1.12);
 }
 
 .btn-secondary {
   background: var(--bg-card);
   color: var(--text-main);
-  border: 1px solid var(--border-subtle);
+  border-color: var(--border-strong);
 }
 
 .btn-secondary:hover {
-  background: var(--border-subtle);
-  border-color: var(--border-hover);
+  background: var(--accent-soft);
 }
 
 /* Footer Link */
 .footer-links {
   margin-top: 16px;
   text-align: center;
-  border-top: 1px solid var(--border-subtle);
+  border-top: 1px solid var(--border-color);
   padding-top: 10px;
 }
 
 .footer-links a {
+  display: inline-block;
   color: var(--accent-primary);
-  text-decoration: none;
-  font-size: 11px;
-  font-weight: 500;
-  transition: color 0.15s ease;
+  text-decoration: underline;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 6px;
+  border-radius: 4px;
 }
 
-.footer-links a:hover {
-  text-decoration: underline;
+.footer-links a::after {
+  content: " →";
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .btn {
+    border: 1px solid ButtonText;
+  }
 }

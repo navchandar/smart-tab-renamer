@@ -16,6 +16,7 @@ Tabs can be renamed manually via the context menu or automatically using domain,
 - **Regex Capture Groups**: Extract values from URLs or original titles using `$1`, `$2`, etc. in replacement strings.
 - **Template Variables**: Use `%title%`, `%hostname%`, `%path%`, `%url%`, and `%container%` in dynamic titles.
 - **Firefox Multi-Account Containers**: Apply different names per container (for example, "Work Mail" and "Personal Mail").
+- **Tab Groups**: Optionally, give a rule a tab group and matching tabs are moved into it (the group is created if it does not exist). Off by default.
 - **Bookmark-Based Naming**: Optionally, use the same titles from matching Firefox bookmarks.
 - **Quick Rule Setup**: Use **Copy Rule From Current Tab...** to create a starter rule automatically.
 - **High Performance & Zero Telemetry**: Vanilla JavaScript implementation with precompiled regex caches, supporting 500+ rules and 100+ tabs with 0% idle CPU usage. No analytics, tracking, or remote scripts.
@@ -41,9 +42,10 @@ Navigate to:
 
 Or click **Open All Rules & Settings** from the toolbar popup.
 
-- **Quick Rules**: Configure domain, title, and container mappings without regex.
-- **Advanced Rules**: Build prioritized rules, test regex capture groups, and reorder rule evaluation.
-- **Administration**: Export or import rules as JSON backups.
+- **Rules**: Enter a website and the tab title you want, then choose **Add rule**. Use **Edit** on a rule to change it in place; **Delete** can be undone.
+- **More options**: Open for match type (subdomains, address prefix, exact page, regex), container, tab group, priority, and a live test of the rule.
+- **Preferences**: Bookmark naming, title locking, tab grouping, and clean-up of old manual names.
+- **Backup and reset**: Export or import rules as JSON backups.
 
 ### Permissions Used
 
@@ -53,6 +55,7 @@ Or click **Open All Rules & Settings** from the toolbar popup.
 - **contextualIdentities**: Detect Firefox container IDs and names.
 - **cookies**: Access container metadata via `cookieStoreId`.
 - **bookmarks**: Retrieve bookmark titles for bookmark-based naming.
+- **tabGroups**: Read tab group names and move tabs into the group set on a rule.
 - **`<all_urls>`**: Monitor and enforce `<title>` elements across supported sites.
 
 ### Testing

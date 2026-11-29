@@ -10,7 +10,8 @@
     constructor() {
       this.regexCache = new Map();
       this.rules = [];
-      this.init();
+      // Resolves once the stored rules are loaded (the background page can wake up cold)
+      this.ready = this.init();
     }
 
     async init() {

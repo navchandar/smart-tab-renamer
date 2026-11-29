@@ -5,7 +5,24 @@
 (() => {
   "use strict";
 
+  // Color names accepted by the browser's tabGroups API
+  const TAB_GROUP_COLORS = [
+    "blue",
+    "cyan",
+    "grey",
+    "green",
+    "orange",
+    "pink",
+    "purple",
+    "red",
+    "yellow",
+  ];
+
   class ValidatorService {
+    get tabGroupColors() {
+      return TAB_GROUP_COLORS;
+    }
+
     /**
      * Validates a rule object according to its configured type.
      */
@@ -74,6 +91,24 @@
         rule.replacement.trim() === ""
       ) {
         errors.push("Replacement template cannot be blank.");
+      }
+
+      // Optional tab group: { title, color }
+      if (rule.group !== undefined && rule.group !== null) {
+        if (
+          typeof rule.group !== "object" ||
+          typeof rule.group.title !== "string" ||
+          rule.group.title.trim() === ""
+        ) {
+          errors.push("Tab group must have a title.");
+        } else if (
+          rule.group.color !== undefined &&
+          !TAB_GROUP_COLORS.includes(rule.group.color)
+        ) {
+          errors.push(
+            `Invalid tab group color: "${rule.group.color}". Must be one of ${TAB_GROUP_COLORS.join(", ")}.`,
+          );
+        }
       }
 
       return {

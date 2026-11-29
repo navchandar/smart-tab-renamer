@@ -78,6 +78,12 @@
 
     // Tab Event Handlers
     browser.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
+      // Tab grouping runs on navigation only, so a tab the user drags out of
+      // its group stays out until it loads a page again.
+      if (changeInfo.url || changeInfo.status === "loading") {
+        window.SmartTabGroups.applyRuleGroupToTab(tab);
+      }
+
       if (
         changeInfo.status === "loading" ||
         changeInfo.title ||
@@ -167,6 +173,7 @@
                   await window.SmartTabManager.applyTitleToTab(t.id, resolved);
                 }
               }
+              await window.SmartTabGroups.applyRuleGroupToTabs(tabs);
               sendResponse({ success: true });
               break;
             }

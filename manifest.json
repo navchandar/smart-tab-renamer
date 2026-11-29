@@ -15,7 +15,8 @@
     "menus",
     "contextualIdentities",
     "cookies",
-    "bookmarks"
+    "bookmarks",
+    "tabGroups"
   ],
   "host_permissions": ["<all_urls>"],
   "background": {
@@ -26,6 +27,7 @@
       "background/containers.js",
       "background/rules-engine.js",
       "background/tabs-manager.js",
+      "background/tab-groups.js",
       "background/background.js"
     ]
   },
