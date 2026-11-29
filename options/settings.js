@@ -16,6 +16,27 @@
     checkQueryPrefills();
   });
 
+  /**
+   * Helper to populate <select> options safely without innerHTML
+   */
+  function populateSelect(selectElement, options, includeAllOption = false) {
+    selectElement.replaceChildren();
+
+    if (includeAllOption) {
+      const optAll = document.createElement("option");
+      optAll.value = "all";
+      optAll.textContent = "All Containers";
+      selectElement.appendChild(optAll);
+    }
+
+    options.forEach((item) => {
+      const opt = document.createElement("option");
+      opt.value = item.id;
+      opt.textContent = item.name;
+      selectElement.appendChild(opt);
+    });
+  }
+
   async function initContainers() {
     if (browser.contextualIdentities) {
       try {
@@ -24,47 +45,54 @@
           id: i.cookieStoreId,
           name: i.name,
         }));
-      } catch {
+      } catch (err) {
+        console.warn("[SmartTabRenamer] Could not load containers:", err);
         containersList = [];
       }
     }
+
+    const standardOptions = [
+      { id: "any", name: "Any Container" },
+      { id: "firefox-default", name: "Default (No Container)" },
+      ...containersList,
+    ];
 
     const quickSelect = document.getElementById("quickContainer");
     const advSelect = document.getElementById("advContainer");
     const filterSelect = document.getElementById("filterContainerSelect");
 
-    const options = [
-      '<option value="any">Any Container</option>',
-      '<option value="firefox-default">Default (No Container)</option>',
-      ...containersList.map(
-        (c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`,
-      ),
-    ].join("");
-
-    quickSelect.innerHTML = options;
-    advSelect.innerHTML = options;
-    filterSelect.innerHTML =
-      '<option value="all">All Containers</option>' + options;
+    // DOM-safe population without innerHTML
+    populateSelect(quickSelect, standardOptions, false);
+    populateSelect(advSelect, standardOptions, false);
+    populateSelect(filterSelect, standardOptions, true);
   }
 
   async function loadSettingsAndRules() {
     rulesList = await window.SmartTabStorage.getRules();
     const prefs = await window.SmartTabStorage.getPreferences();
+
     document.getElementById("prefBookmarkNaming").checked = Boolean(
       prefs.useBookmarkTitle,
     );
     document.getElementById("prefPersistentEnforcement").checked = Boolean(
       prefs.persistentEnforcement,
     );
-    // Load saved days (defaults to 30)
+
+    // Set the value of the auto clean days input
     const cleanDaysInput = document.getElementById("prefAutoCleanDays");
-    cleanDaysInput.value =
-      typeof prefs.autoCleanOldManualsDays === "number"
-        ? prefs.autoCleanOldManualsDays
-        : 30;
+    if (cleanDaysInput) {
+      cleanDaysInput.value =
+        typeof prefs.autoCleanOldManualsDays === "number"
+          ? prefs.autoCleanOldManualsDays
+          : 30;
+    }
+
     updateRulesTable();
   }
 
+  /**
+   * DOM-safe rendering of the Rules Table
+   */
   function updateRulesTable() {
     const tbody = document.getElementById("rulesTableBody");
     const filterType = document.getElementById("filterTypeSelect").value;
@@ -86,52 +114,119 @@
         if (targetContainer !== filterContainer) return false;
       }
       if (search) {
-        const inPattern = rule.pattern.toLowerCase().includes(search);
-        const inRepl = rule.replacement.toLowerCase().includes(search);
+        const inPattern = (rule.pattern || "").toLowerCase().includes(search);
+        const inRepl = (rule.replacement || "").toLowerCase().includes(search);
         if (!inPattern && !inRepl) return false;
       }
       return true;
     });
 
+    // Clear existing table content safely
+    tbody.replaceChildren();
+
     if (filtered.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 24px; color: var(--text-muted);">No rules match your filter criteria.</td></tr>`;
+      const emptyRow = document.createElement("tr");
+      const emptyCell = document.createElement("td");
+      emptyCell.colSpan = 7;
+      emptyCell.style.textAlign = "center";
+      emptyCell.style.padding = "24px";
+      emptyCell.style.color = "var(--text-muted)";
+      emptyCell.textContent = "No rules match your filter criteria.";
+      emptyRow.appendChild(emptyCell);
+      tbody.appendChild(emptyRow);
       return;
     }
 
-    tbody.innerHTML = filtered
-      .map((rule) => {
-        const containerObj = containersList.find(
-          (c) => c.id === rule.containerId,
-        );
-        const containerLabel =
-          rule.containerId === "any"
-            ? "Any"
-            : containerObj
-              ? containerObj.name
-              : "Default";
+    // Build each row using safe document.createElement / textContent
+    filtered.forEach((rule) => {
+      const containerObj = containersList.find(
+        (c) => c.id === rule.containerId,
+      );
+      const containerLabel =
+        rule.containerId === "any"
+          ? "Any"
+          : containerObj
+            ? containerObj.name
+            : "Default";
 
-        return `
-        <tr data-id="${rule.id}">
-          <td>
-            <input type="checkbox" class="rule-enable-toggle" ${rule.enabled ? "checked" : ""}>
-          </td>
-          <td><span class="badge badge-info">${rule.type}</span></td>
-          <td><code>${escapeHtml(rule.pattern)}</code></td>
-          <td><strong>${escapeHtml(rule.replacement)}</strong></td>
-          <td><span class="badge">${escapeHtml(containerLabel)}</span></td>
-          <td>${rule.priority || 50}</td>
-          <td>
-            <div class="action-buttons">
-              <button class="btn-icon btn-dup" title="Duplicate Rule">⧉</button>
-              <button class="btn-icon btn-up" title="Move Up">↑</button>
-              <button class="btn-icon btn-down" title="Move Down">↓</button>
-              <button class="btn-icon btn-del" title="Delete Rule">✕</button>
-            </div>
-          </td>
-        </tr>
-      `;
-      })
-      .join("");
+      const tr = document.createElement("tr");
+      tr.dataset.id = rule.id;
+
+      // 1. Enable Checkbox Cell
+      const tdActive = document.createElement("td");
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.className = "rule-enable-toggle";
+      checkbox.checked = Boolean(rule.enabled);
+      tdActive.appendChild(checkbox);
+      tr.appendChild(tdActive);
+
+      // 2. Type Badge Cell
+      const tdType = document.createElement("td");
+      const typeBadge = document.createElement("span");
+      typeBadge.className = "badge badge-info";
+      typeBadge.textContent = rule.type;
+      tdType.appendChild(typeBadge);
+      tr.appendChild(tdType);
+
+      // 3. Pattern Cell
+      const tdPattern = document.createElement("td");
+      const codeElem = document.createElement("code");
+      codeElem.textContent = rule.pattern;
+      tdPattern.appendChild(codeElem);
+      tr.appendChild(tdPattern);
+
+      // 4. Replacement Cell
+      const tdRepl = document.createElement("td");
+      const strongElem = document.createElement("strong");
+      strongElem.textContent = rule.replacement;
+      tdRepl.appendChild(strongElem);
+      tr.appendChild(tdRepl);
+
+      // 5. Container Badge Cell
+      const tdContainer = document.createElement("td");
+      const containerBadge = document.createElement("span");
+      containerBadge.className = "badge";
+      containerBadge.textContent = containerLabel;
+      tdContainer.appendChild(containerBadge);
+      tr.appendChild(tdContainer);
+
+      // 6. Priority Cell
+      const tdPriority = document.createElement("td");
+      tdPriority.textContent = String(rule.priority || 50);
+      tr.appendChild(tdPriority);
+
+      // 7. Action Buttons Cell
+      const tdActions = document.createElement("td");
+      const actionGroup = document.createElement("div");
+      actionGroup.className = "action-buttons";
+
+      const btnDup = document.createElement("button");
+      btnDup.className = "btn-icon btn-dup";
+      btnDup.title = "Duplicate Rule";
+      btnDup.textContent = "⧉";
+
+      const btnUp = document.createElement("button");
+      btnUp.className = "btn-icon btn-up";
+      btnUp.title = "Move Up";
+      btnUp.textContent = "↑";
+
+      const btnDown = document.createElement("button");
+      btnDown.className = "btn-icon btn-down";
+      btnDown.title = "Move Down";
+      btnDown.textContent = "↓";
+
+      const btnDel = document.createElement("button");
+      btnDel.className = "btn-icon btn-del";
+      btnDel.title = "Delete Rule";
+      btnDel.textContent = "✕";
+
+      actionGroup.append(btnDup, btnUp, btnDown, btnDel);
+      tdActions.appendChild(actionGroup);
+      tr.appendChild(tdActions);
+
+      tbody.appendChild(tr);
+    });
 
     attachTableEventHandlers();
   }
@@ -212,13 +307,12 @@
       const title = document.getElementById("quickTitle").value.trim();
       const container = document.getElementById("quickContainer").value;
 
-      let type = "domain";
-      let pattern = site.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+      const pattern = site.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
 
       const newRule = {
         id: "rule-" + Date.now(),
         enabled: true,
-        type,
+        type: "domain",
         pattern,
         replacement: title,
         containerId: container,
@@ -282,12 +376,12 @@
       };
 
       const val = window.SmartTabValidators.validateRule(newRule);
+      const errorDiv = document.getElementById("advPatternError");
       if (!val.isValid) {
-        document.getElementById("advPatternError").textContent =
-          val.errors.join(" ");
+        errorDiv.textContent = val.errors.join(" ");
         return;
       }
-      document.getElementById("advPatternError").textContent = "";
+      errorDiv.textContent = "";
 
       rulesList.unshift(newRule);
       await persistAndSync();
@@ -319,7 +413,7 @@
       if (type === "regex") {
         try {
           const re = new RegExp(pattern);
-          const m = re.exec(url);
+          const m = re.exec(url) || (rawTitle ? re.exec(rawTitle) : null);
           if (m) regexMatches = Array.from(m);
         } catch {
           liveOutput.textContent = "Invalid RegExp";
@@ -353,7 +447,6 @@
   }
 
   function bindAdminEvents() {
-    // Preferences toggles
     document
       .getElementById("prefBookmarkNaming")
       .addEventListener("change", async (e) => {
@@ -372,31 +465,30 @@
         await browser.runtime.sendMessage({ action: "RELOAD_RULES" });
       });
 
-    // Save autoCleanOldManualsDays on input change
+    // Save auto clean days on input change
     const cleanDaysInput = document.getElementById("prefAutoCleanDays");
-    cleanDaysInput.addEventListener("change", async (e) => {
-      let days = parseInt(e.target.value, 10);
-      if (isNaN(days) || days < 0) {
-        days = 0;
-        e.target.value = 0;
-      } else if (days > 365) {
-        days = 365;
-        e.target.value = 365;
-      }
-
-      await window.SmartTabStorage.setPreferences({
-        autoCleanOldManualsDays: days,
+    if (cleanDaysInput) {
+      cleanDaysInput.addEventListener("change", async (e) => {
+        let days = parseInt(e.target.value, 10);
+        if (isNaN(days) || days < 0) {
+          days = 0;
+          e.target.value = 0;
+        } else if (days > 365) {
+          days = 365;
+          e.target.value = 365;
+        }
+        await window.SmartTabStorage.setPreferences({
+          autoCleanOldManualsDays: days,
+        });
+        // Trigger cleanup immediately
+        await window.SmartTabStorage.cleanStaleManualNames();
       });
-      // Trigger cleanup immediately with the new threshold
-      await window.SmartTabStorage.cleanStaleManualNames();
-    });
+    }
 
-    // Export JSON
     document.getElementById("exportBtn").addEventListener("click", async () => {
       await window.SmartTabExporter.generateExport();
     });
 
-    // Import JSON
     const fileInput = document.getElementById("importFileInput");
     document.getElementById("importBtn").addEventListener("click", () => {
       fileInput.click();
@@ -422,7 +514,6 @@
       reader.readAsText(file);
     });
 
-    // Factory Reset
     document.getElementById("resetBtn").addEventListener("click", async () => {
       if (
         confirm(
@@ -451,7 +542,7 @@
         if (data.replacement)
           document.getElementById("quickTitle").value = data.replacement;
       } catch (err) {
-        console.warn("Prefill parse error:", err);
+        console.warn("[SmartTabRenamer] Prefill parse error:", err);
       }
     }
   }
@@ -459,15 +550,5 @@
   async function persistAndSync() {
     await window.SmartTabStorage.setRules(rulesList);
     await browser.runtime.sendMessage({ action: "RELOAD_RULES" });
-  }
-
-  function escapeHtml(str) {
-    if (!str) return "";
-    return str
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#039;");
   }
 })();
