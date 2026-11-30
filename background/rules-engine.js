@@ -6,6 +6,8 @@
 (() => {
   "use strict";
 
+  const log = window.SmartTabLog.create("Rules");
+
   class RulesEngine {
     constructor() {
       this.regexCache = new Map();
@@ -15,7 +17,12 @@
     }
 
     async init() {
-      await this.reloadRules();
+      try {
+        await this.reloadRules();
+      } catch (err) {
+        // Without rules the extension still works for manual names
+        log.error("Could not load the rules:", err);
+      }
     }
 
     async reloadRules() {
@@ -28,13 +35,22 @@
           try {
             this.regexCache.set(rule.id, new RegExp(rule.pattern));
           } catch (err) {
-            console.error(
-              `[SmartTabRenamer:Rules] Failed to compile regex for rule ${rule.id}:`,
+            // The rule is skipped; every other rule keeps working
+            log.warn(
+              `Rule ${rule.id} has an invalid regular expression and is ignored:`,
+              rule.pattern,
               err,
             );
           }
         }
       });
+      log.debug(
+        "Rules loaded:",
+        this.rules.length,
+        "total,",
+        this.rules.filter((r) => r.enabled).length,
+        "enabled",
+      );
     }
 
     /**
@@ -55,7 +71,8 @@
       let parsedUrl = null;
       try {
         parsedUrl = new URL(rawUrl);
-      } catch {
+      } catch (err) {
+        log.debug("Address cannot be matched against rules:", rawUrl);
         return null;
       }
 
@@ -75,8 +92,19 @@
       activeRules.sort((a, b) => (a.priority || 50) - (b.priority || 50));
 
       for (const rule of activeRules) {
-        const matchData = this.checkRuleMatch(rule, parsedUrl, rawUrl);
+        let matchData;
+        try {
+          matchData = this.checkRuleMatch(rule, parsedUrl, rawUrl);
+        } catch (err) {
+          // A damaged rule (for example from a hand-edited import) is skipped
+          log.warn(`Rule ${rule.id} could not be checked and is skipped:`, err);
+          continue;
+        }
         if (matchData.isMatch) {
+          log.debug(
+            `Rule ${rule.id} (${rule.type}: ${rule.pattern}) matches`,
+            rawUrl,
+          );
           return {
             rule,
             regexMatches: matchData.regexMatches || [],
@@ -84,10 +112,14 @@
         }
       }
 
+      log.debug("No rule matches", rawUrl);
       return null;
     }
 
     checkRuleMatch(rule, parsedUrl, rawUrl) {
+      if (typeof rule.pattern !== "string") {
+        throw new TypeError("Rule has no pattern");
+      }
       const pattern = rule.pattern.trim();
 
       switch (rule.type) {

@@ -220,6 +220,21 @@ h1 {
   border-color: var(--success-border);
 }
 
+/* Page-level error (for example, a change that could not be saved) */
+.page-error {
+  background: var(--danger-soft);
+  color: var(--danger-text);
+  border: 2px solid var(--danger-text);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.5rem;
+  font-weight: 600;
+}
+
+.page-error::before {
+  content: "⚠ ";
+}
+
 /* Cards & Sections */
 .card {
   background: var(--bg-card);
@@ -531,6 +546,11 @@ input[aria-invalid="true"] {
   font-weight: 700;
 }
 
+.list-count {
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
 .rules-notice {
   font-size: 0.875rem;
   color: var(--text-main);
@@ -551,17 +571,26 @@ input[aria-invalid="true"] {
   flex: 1 1 14rem;
 }
 
+/* Lists keep a fixed maximum height (about five rows) and scroll inside it,
+   so a long list never makes the page itself very long. The region is
+   focusable, so it can be scrolled with the keyboard as well. */
 .table-responsive {
-  overflow-x: auto;
+  overflow: auto;
+  max-height: 21.5rem;
   border: 1px solid var(--border-color);
   border-radius: 8px;
+  /* Keeps a focused row clear of the sticky header */
+  scroll-padding-top: 3rem;
 }
 
 .rules-table {
   width: 100%;
   /* In a narrow window the table scrolls sideways instead of crushing text */
   min-width: 46rem;
-  border-collapse: collapse;
+  /* Separate (not collapsed) borders: Firefox draws stray lines on a sticky
+     header when table borders are collapsed. */
+  border-collapse: separate;
+  border-spacing: 0;
   font-size: 0.875rem;
   text-align: left;
 }
@@ -583,6 +612,14 @@ input[aria-invalid="true"] {
   font-weight: 700;
   font-size: 0.8125rem;
   white-space: nowrap;
+}
+
+/* Column headers stay visible while the rows scroll */
+.rules-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  border-bottom: 1px solid var(--border-strong);
 }
 
 .col-on {
@@ -641,6 +678,135 @@ input[aria-invalid="true"] {
   text-align: center;
   padding: 1.5rem !important;
   color: var(--text-muted);
+}
+
+/* Manually renamed pages */
+.manual-header {
+  margin-top: 1.75rem;
+  margin-bottom: 0.25rem;
+}
+
+.manual-desc {
+  margin-top: 0;
+  margin-bottom: 0.75rem;
+}
+
+/* Small round "i" button that opens an explanation */
+.info-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-left: 0.25rem;
+  padding: 0;
+  background: var(--bg-card);
+  color: var(--accent-primary);
+  border: 2px solid var(--accent-primary);
+  border-radius: 50%;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.875rem;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.info-btn:hover,
+.info-btn[aria-expanded="true"] {
+  background: var(--accent-primary);
+  color: var(--bg-card);
+}
+
+/* A note that appears next to a field, for example when an address has
+   parts after ? or # */
+.field-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-top: 0.375rem;
+  padding: 0.5rem 0.625rem;
+  background: var(--accent-soft);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-left: 3px solid var(--accent-primary);
+  border-radius: 6px;
+  font-size: 0.8125rem;
+}
+
+.field-hint::before {
+  content: "i";
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 1.5px solid var(--accent-primary);
+  border-radius: 50%;
+  color: var(--accent-primary);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.75rem;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* The same note on a row of the renamed-tabs list; its "i" is a button */
+.row-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 0.25rem;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.row-hint .info-btn {
+  flex: none;
+  margin-left: 0;
+}
+
+.info-note {
+  margin-bottom: 0.875rem;
+  padding: 0.75rem 1rem;
+  background: var(--accent-soft);
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--accent-primary);
+  border-radius: 8px;
+  font-size: 0.875rem;
+}
+
+.info-note p + p {
+  margin-top: 0.5rem;
+}
+
+.info-note code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.empty-note {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  padding: 1rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: 8px;
+}
+
+.manual-table {
+  min-width: 36rem;
+}
+
+.manual-table input[type="text"] {
+  min-width: 12rem;
+}
+
+/* While a row is edited, fields and buttons line up along the top */
+.manual-table tr[data-edit] td {
+  vertical-align: top;
 }
 
 .action-buttons {

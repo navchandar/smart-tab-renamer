@@ -12,6 +12,14 @@
   let lastDeleted = null; // { rule, index } of the most recent delete, for Undo
   let prefsStatusTimer = null;
 
+  // Pages renamed one at a time with "Rename Tab...": [{ url, title }]
+  let manualNames = [];
+  // The row being edited in that list, if any:
+  //   { originalUrl }                        an existing name
+  //   { originalUrl: null, afterUrl, url, title }   an unsaved copy
+  let manualEdit = null;
+  let lastRemovedManual = null; // { url, title, index } of the last delete, for Undo
+
   const DEFAULT_PRIORITY_BY_TYPE = {
     exact: 10,
     prefix: 20,
@@ -44,7 +52,7 @@
       label: "Exact page address",
       short: "Exact page",
       placeholder: "e.g. https://mail.google.com/mail/u/0/",
-      help: "The full address of one page, beginning with https://.",
+      help: "The full address of one page, beginning with https://. Anything after ? or # has to match as well.",
     },
     regex: {
       label: "Regular expression",
@@ -56,16 +64,65 @@
 
   const tabGroupsSupported = Boolean(browser.tabGroups);
   const $ = (id) => document.getElementById(id);
+  const log = window.SmartTabLog.create("Settings");
+
+  // Last line of defence: nothing that goes wrong here should pass unseen
+  window.addEventListener("unhandledrejection", (event) => {
+    log.error("Unhandled promise rejection:", event.reason);
+  });
+
+  /**
+   * Shows a problem at the top of the page. Screen readers announce it.
+   * An empty message hides the banner again.
+   */
+  function showPageError(message) {
+    const box = $("pageError");
+    box.textContent = message;
+    box.hidden = !message;
+  }
+
+  /**
+   * Adds an event listener whose failures are logged and shown to the user,
+   * instead of being lost. `what` names the action, e.g. "Saving the rule".
+   */
+  function on(target, type, what, handler) {
+    target.addEventListener(type, async (event) => {
+      try {
+        await handler(event);
+      } catch (err) {
+        log.error(`${what} failed:`, err);
+        showPageError(
+          `${what} did not complete. Reload this page and try again.`,
+        );
+      }
+    });
+  }
 
   document.addEventListener("DOMContentLoaded", async () => {
-    await initContainers();
-    await refreshTabGroups();
-    await loadSettingsAndRules();
-    bindFormEvents();
-    bindTableEvents();
-    bindFilterEvents();
-    bindAdminEvents();
-    checkQueryPrefills();
+    try {
+      await window.SmartTabLog.ready;
+      await initContainers();
+      await refreshTabGroups();
+      await loadSettingsAndRules();
+      bindFormEvents();
+      bindTableEvents();
+      bindManualEvents();
+      bindFilterEvents();
+      bindAdminEvents();
+      checkQueryPrefills();
+      log.debug(
+        "Settings page ready:",
+        rulesList.length,
+        "rule(s),",
+        manualNames.length,
+        "manually renamed tab(s)",
+      );
+    } catch (err) {
+      log.error("The settings page could not start:", err);
+      showPageError(
+        "The settings could not be loaded. Reload this page to try again.",
+      );
+    }
   });
 
   /**
@@ -98,7 +155,8 @@
           name: i.name,
         }));
       } catch (err) {
-        console.warn("[SmartTabRenamer] Could not load containers:", err);
+        // The rule form still works; it only offers "Any Container"
+        log.warn("Could not load the container list:", err);
         containersList = [];
       }
     }
@@ -131,7 +189,8 @@
           groupsList.push({ title, color: g.color });
         });
       } catch (err) {
-        console.warn("[SmartTabRenamer] Could not load tab groups:", err);
+        // Group names can still be typed; only the suggestions are missing
+        log.warn("Could not load the open tab groups:", err);
       }
     }
 
@@ -178,6 +237,42 @@
     $("rulePatternHelp").textContent = info.help;
   }
 
+  /**
+   * Shows a note under the first field when the typed address has parts after
+   * ? or #, saying what the rule will and will not match for this match type.
+   */
+  function updatePatternHint() {
+    const type = $("ruleType").value;
+    const pattern = $("rulePattern").value.trim();
+    let hint = "";
+
+    if (type === "exact" && hasChangeableParts(pattern)) {
+      hint =
+        'This address has parts after ? or #. The rule applies only while the whole address stays the same. To match whatever comes after, set Match to "Pages whose address starts with…" and leave those parts out.';
+    } else if (type === "prefix" && hasChangeableParts(pattern)) {
+      hint =
+        "This address includes parts after ? or #. Only pages whose address begins with exactly this will match. Leave those parts out to match every page under the address.";
+    } else if (type === "domain" && siteOnly(pattern) !== pattern) {
+      // A whole address was pasted where only a website is expected
+      const site = siteOnly(pattern);
+      hint = site
+        ? `Only the website, ${site}, is used. Every page on it will match. To match just this page or section, open More options and change Match.`
+        : "";
+    }
+
+    const box = $("rulePatternHint");
+    box.textContent = hint;
+    box.hidden = !hint;
+  }
+
+  /**
+   * The website part of whatever was typed or pasted: no https://, and nothing
+   * from the first /, ? or # onwards.
+   */
+  function siteOnly(value) {
+    return value.replace(/^https?:\/\//i, "").replace(/[/?#].*$/, "");
+  }
+
   function setFieldError(inputId, errorId, message) {
     $(errorId).textContent = message;
     $(inputId).setAttribute("aria-invalid", "true");
@@ -198,6 +293,7 @@
    * it. With { undo: true } it offers to restore the rule that was deleted.
    */
   function showNotice(message, { undo = false } = {}) {
+    log.debug(message);
     if (!undo) lastDeleted = null;
     $("rulesUndoBtn").hidden = !undo;
     const text = $("rulesNoticeText");
@@ -319,6 +415,7 @@
 
     autoGroupEnabled = Boolean(prefs.autoGroupTabs);
     $("prefAutoGroupTabs").checked = autoGroupEnabled;
+    $("prefDebugLogging").checked = window.SmartTabLog.isDebugEnabled();
 
     // The rule list may have been replaced (import, reset), so drop any edit
     resetRuleForm();
@@ -338,6 +435,9 @@
     }
 
     updateRulesTable();
+
+    manualEdit = null;
+    await refreshManualNames();
   }
 
   function createRowButton(className, text, label) {
@@ -387,6 +487,14 @@
       }
       return true;
     });
+
+    // The list scrolls inside a fixed height, so say how many rules there are
+    $("rulesCount").textContent =
+      count === 0
+        ? ""
+        : filtered.length === count
+          ? `(${count})`
+          : `(${filtered.length} of ${count} shown)`;
 
     // Clear existing table content safely
     tbody.replaceChildren();
@@ -512,7 +620,7 @@
   function bindTableEvents() {
     const tbody = $("rulesTableBody");
 
-    tbody.addEventListener("change", async (e) => {
+    on(tbody, "change", "Switching the rule on or off", async (e) => {
       if (!e.target.classList.contains("rule-enable-toggle")) return;
       const id = e.target.closest("tr").dataset.id;
       const rule = rulesList.find((r) => r.id === id);
@@ -522,7 +630,7 @@
       }
     });
 
-    tbody.addEventListener("click", async (e) => {
+    on(tbody, "click", "Updating the rule list", async (e) => {
       const btn = e.target.closest("button");
       const row = btn && btn.closest("tr");
       if (!row || !row.dataset.id) return;
@@ -580,7 +688,7 @@
       }
     });
 
-    $("rulesUndoBtn").addEventListener("click", async () => {
+    on($("rulesUndoBtn"), "click", "Restoring the rule", async () => {
       if (!lastDeleted) return;
       const { rule, index } = lastDeleted;
       rulesList.splice(Math.min(index, rulesList.length), 0, rule);
@@ -592,9 +700,469 @@
   }
 
   /**
+   * Reloads the manually renamed tabs ("Rename Tab...") and redraws their list.
+   * These are stored apart from rules: one name per exact page address.
+   */
+  async function refreshManualNames() {
+    manualNames = await window.SmartTabStorage.getManualNames();
+
+    // Drop an edit whose row has gone (removed in another window, or cleaned up)
+    if (manualEdit) {
+      const anchor = manualEdit.originalUrl || manualEdit.afterUrl;
+      if (!manualNames.some((m) => m.url === anchor)) manualEdit = null;
+    }
+    // The page was named again elsewhere, so Undo would overwrite that name
+    if (
+      lastRemovedManual &&
+      manualNames.some((m) => m.url === lastRemovedManual.url)
+    ) {
+      lastRemovedManual = null;
+      $("manualUndoBtn").hidden = true;
+      $("manualNoticeText").textContent = "";
+    }
+    renderManualNames();
+  }
+
+  /**
+   * True when a page address has a ?query or #fragment. Those parts often
+   * change (a sheet id, a search, a scroll position), and a manual name only
+   * applies while the whole address stays the same.
+   */
+  function hasChangeableParts(url) {
+    return /[?#]/.test(url);
+  }
+
+  /**
+   * Shows or hides the explanation of exact page addresses.
+   * With { focus: true } it is opened, scrolled into view and focused, so a
+   * keyboard or screen reader user lands on the text they asked for.
+   */
+  function toggleExactInfo({ open, focus = false } = {}) {
+    const note = $("manualExactInfo");
+    const button = $("manualExactInfoBtn");
+    const show = open === undefined ? note.hidden : open;
+    note.hidden = !show;
+    button.setAttribute("aria-expanded", String(show));
+    if (show && focus) {
+      note.scrollIntoView({ block: "nearest" });
+      note.focus();
+    }
+  }
+
+  /**
+   * A normal row: address, name, and the Edit / Duplicate / Delete buttons.
+   */
+  function createManualRow(entry) {
+    const tr = document.createElement("tr");
+    tr.dataset.url = entry.url;
+
+    const tdUrl = document.createElement("td");
+    const code = document.createElement("code");
+    code.textContent = entry.url;
+    tdUrl.appendChild(code);
+
+    // An address with ?parameters or a #fragment stops matching as soon as
+    // they change. The row says so, and its "i" button opens the explanation.
+    if (hasChangeableParts(entry.url)) {
+      const hint = document.createElement("p");
+      hint.className = "row-hint";
+
+      const info = document.createElement("button");
+      info.type = "button";
+      info.className = "info-btn btn-manual-info";
+      info.textContent = "i";
+      info.setAttribute("aria-label", "About exact page addresses");
+      info.setAttribute("aria-controls", "manualExactInfo");
+      info.title = "About exact page addresses";
+
+      const text = document.createElement("span");
+      text.textContent =
+        "Applies only while the parts after ? or # stay the same.";
+      hint.append(info, text);
+      tdUrl.appendChild(hint);
+    }
+
+    const tdName = document.createElement("td");
+    tdName.className = "rule-title-cell";
+    tdName.textContent = entry.title;
+
+    const tdActions = document.createElement("td");
+    const actions = document.createElement("div");
+    actions.className = "action-buttons";
+    actions.append(
+      createRowButton(
+        "btn-manual-edit",
+        "Edit",
+        `Edit tab name for ${entry.url}`,
+      ),
+      createRowButton(
+        "btn-manual-dup",
+        "Duplicate",
+        `Duplicate tab name for ${entry.url}`,
+      ),
+      createRowButton(
+        "btn-manual-del btn-del",
+        "Delete",
+        `Delete tab name for ${entry.url}`,
+      ),
+    );
+    tdActions.appendChild(actions);
+
+    tr.append(tdUrl, tdName, tdActions);
+    return tr;
+  }
+
+  function createManualInput(className, value, label, errorId) {
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = `manual-edit-input ${className}`;
+    input.value = value;
+    input.autocomplete = "off";
+    input.setAttribute("aria-label", label);
+    input.setAttribute("aria-required", "true");
+    input.setAttribute("aria-describedby", errorId);
+
+    const error = document.createElement("p");
+    error.className = "field-error";
+    error.id = errorId;
+    error.setAttribute("role", "alert");
+    return [input, error];
+  }
+
+  /**
+   * The row being edited: both the page address and the tab name are fields.
+   * Only one such row exists at a time, so its ids are unique.
+   */
+  function createManualEditRow(url, title) {
+    const tr = document.createElement("tr");
+    tr.dataset.edit = "true";
+    tr.classList.add("row-editing");
+    tr.setAttribute("aria-current", "true");
+
+    const tdUrl = document.createElement("td");
+    const [urlInput, urlError] = createManualInput(
+      "manual-url-input",
+      url,
+      "Page address",
+      "manualUrlError",
+    );
+    urlInput.spellcheck = false;
+    urlInput.setAttribute("aria-describedby", "manualUrlHint manualUrlError");
+    const urlHint = document.createElement("p");
+    urlHint.className = "field-hint";
+    urlHint.id = "manualUrlHint";
+    urlHint.setAttribute("role", "status");
+    tdUrl.append(urlInput, urlHint, urlError);
+    updateManualUrlHint(urlInput, urlHint);
+
+    const tdName = document.createElement("td");
+    const [nameInput, nameError] = createManualInput(
+      "manual-name-input",
+      title,
+      "Tab name",
+      "manualNameError",
+    );
+    tdName.append(nameInput, nameError);
+
+    const tdActions = document.createElement("td");
+    const actions = document.createElement("div");
+    actions.className = "action-buttons";
+    actions.append(
+      createRowButton("btn-manual-save", "Save", "Save this tab name"),
+      createRowButton("btn-manual-cancel", "Cancel", "Cancel editing"),
+    );
+    tdActions.appendChild(actions);
+
+    tr.append(tdUrl, tdName, tdActions);
+    return tr;
+  }
+
+  /**
+   * Note under the address being edited, while it has parts after ? or #.
+   */
+  function updateManualUrlHint(input, box = $("manualUrlHint")) {
+    if (!box) return;
+    const show = hasChangeableParts(input.value);
+    box.textContent = show
+      ? "This address has parts after ? or #. The name applies only while the whole address stays the same."
+      : "";
+    box.hidden = !show;
+  }
+
+  function renderManualNames() {
+    const tbody = $("manualTableBody");
+    tbody.replaceChildren();
+
+    $("manualEmpty").hidden = manualNames.length > 0;
+    $("manualTableWrap").hidden = manualNames.length === 0;
+    $("manualCount").textContent = manualNames.length
+      ? `(${manualNames.length})`
+      : "";
+
+    manualNames.forEach((entry) => {
+      const editingThis = manualEdit && manualEdit.originalUrl === entry.url;
+      tbody.appendChild(
+        editingThis
+          ? createManualEditRow(entry.url, entry.title)
+          : createManualRow(entry),
+      );
+      // A copy that is not saved yet sits right below the row it came from
+      if (
+        manualEdit &&
+        !manualEdit.originalUrl &&
+        manualEdit.afterUrl === entry.url
+      ) {
+        tbody.appendChild(createManualEditRow(manualEdit.url, manualEdit.title));
+      }
+    });
+  }
+
+  function findManualRow(url) {
+    return Array.from($("manualTableBody").rows).find(
+      (tr) => tr.dataset.url === url,
+    );
+  }
+
+  function findManualEditRow() {
+    return $("manualTableBody").querySelector("tr[data-edit]");
+  }
+
+  function focusManualControl(url, selector) {
+    const row = findManualRow(url);
+    const control = row && row.querySelector(selector);
+    if (control) {
+      control.focus();
+      return true;
+    }
+    return false;
+  }
+
+  function showManualNotice(message, { undo = false } = {}) {
+    log.debug(message);
+    if (!undo) lastRemovedManual = null;
+    $("manualUndoBtn").hidden = !undo;
+    const text = $("manualNoticeText");
+    // Clear first so that the same message twice in a row is announced again
+    text.textContent = "";
+    setTimeout(() => {
+      text.textContent = message;
+    }, 50);
+  }
+
+  /**
+   * Asks the background script to save a manual name; it also updates any
+   * open tab that shows the page. A blank newTitle removes the name.
+   * payload: { url, newTitle, previousUrl?, index? }
+   * @throws {Error} When the change could not be saved.
+   */
+  async function sendManualUpdate(payload) {
+    const response = await browser.runtime.sendMessage({
+      action: "SET_MANUAL_NAME_FOR_URL",
+      payload,
+    });
+    if (!response || response.error) {
+      throw new Error(
+        (response && response.error) || "No answer from the background script",
+      );
+    }
+    showPageError("");
+  }
+
+  function startManualEdit(url) {
+    manualEdit = { originalUrl: url };
+    renderManualNames();
+    const input = findManualEditRow().querySelector(".manual-name-input");
+    input.focus();
+    input.select();
+  }
+
+  /**
+   * Opens an unsaved copy below the row. Two names cannot share one page
+   * address, so the copy's address has to be changed before it can be saved.
+   */
+  function startManualDuplicate(url) {
+    const source = manualNames.find((m) => m.url === url);
+    if (!source) return;
+    manualEdit = {
+      originalUrl: null,
+      afterUrl: url,
+      url: source.url,
+      title: source.title,
+    };
+    renderManualNames();
+    showManualNotice("Change the page address of the copy, then choose Save.");
+    const input = findManualEditRow().querySelector(".manual-url-input");
+    input.focus();
+    input.select();
+  }
+
+  async function removeManualName(url) {
+    const index = manualNames.findIndex((m) => m.url === url);
+    if (index < 0) return;
+    const entry = manualNames[index];
+
+    // Remember where focus should land once this row is gone
+    const row = findManualRow(url);
+    let neighbour = row && (row.nextElementSibling || row.previousElementSibling);
+    if (neighbour && !neighbour.dataset.url) neighbour = null;
+    const neighbourUrl = neighbour ? neighbour.dataset.url : null;
+
+    await sendManualUpdate({ url, newTitle: "" });
+    manualEdit = null;
+    lastRemovedManual = { url: entry.url, title: entry.title, index };
+    await refreshManualNames();
+    showManualNotice(`Deleted the name "${entry.title}".`, { undo: true });
+    if (!neighbourUrl || !focusManualControl(neighbourUrl, ".btn-manual-del")) {
+      $("manualUndoBtn").focus();
+    }
+  }
+
+  /**
+   * Checks and saves the row being edited (an existing name or a new copy).
+   */
+  async function saveManualEdit() {
+    const row = findManualEditRow();
+    if (!row || !manualEdit) return;
+    const urlInput = row.querySelector(".manual-url-input");
+    const nameInput = row.querySelector(".manual-name-input");
+    const edit = manualEdit;
+
+    const title = nameInput.value.trim();
+    let url = urlInput.value.trim();
+
+    let urlError = "";
+    if (!url) {
+      urlError = "Enter the page address.";
+    } else if (!window.SmartTabValidators.isValidUrl(url)) {
+      urlError = "Enter the full page address, beginning with https://.";
+    } else {
+      // The form Firefox reports for a tab, for example with a trailing slash
+      url = new URL(url).href;
+      if (url !== edit.originalUrl && manualNames.some((m) => m.url === url)) {
+        urlError = edit.originalUrl
+          ? "This page address already has a name. Edit that one instead."
+          : "This page address already has a name. Change the address of the copy.";
+      }
+    }
+    const nameError = title ? "" : "Enter the tab name.";
+
+    $("manualUrlError").textContent = urlError;
+    $("manualNameError").textContent = nameError;
+    urlInput.toggleAttribute("aria-invalid", Boolean(urlError));
+    nameInput.toggleAttribute("aria-invalid", Boolean(nameError));
+    if (urlError) urlInput.setAttribute("aria-invalid", "true");
+    if (nameError) nameInput.setAttribute("aria-invalid", "true");
+    if (urlError || nameError) {
+      log.debug("Tab name not saved:", urlError, nameError);
+      (urlError ? urlInput : nameInput).focus();
+      return;
+    }
+
+    const payload = { url, newTitle: title };
+    if (edit.originalUrl) {
+      // The address was changed: the name moves to the new address
+      if (edit.originalUrl !== url) payload.previousUrl = edit.originalUrl;
+    } else {
+      // A copy goes right below the row it was made from
+      payload.index = manualNames.findIndex((m) => m.url === edit.afterUrl) + 1;
+    }
+
+    await sendManualUpdate(payload);
+    manualEdit = null;
+    await refreshManualNames();
+    showManualNotice(
+      edit.originalUrl ? `Saved the name "${title}".` : `Added the name "${title}".`,
+    );
+    focusManualControl(url, ".btn-manual-edit");
+  }
+
+  function cancelManualEdit() {
+    const edit = manualEdit;
+    if (!edit) return;
+    manualEdit = null;
+    renderManualNames();
+    if (edit.originalUrl) {
+      focusManualControl(edit.originalUrl, ".btn-manual-edit");
+    } else {
+      focusManualControl(edit.afterUrl, ".btn-manual-dup");
+    }
+  }
+
+  function bindManualEvents() {
+    const tbody = $("manualTableBody");
+
+    on(tbody, "click", "Updating the renamed tab", async (e) => {
+      const btn = e.target.closest("button");
+      const row = btn && btn.closest("tr");
+      if (!row) return;
+
+      if (btn.classList.contains("btn-manual-save")) {
+        await saveManualEdit();
+      } else if (btn.classList.contains("btn-manual-cancel")) {
+        cancelManualEdit();
+      } else if (!row.dataset.url) {
+        return;
+      } else if (btn.classList.contains("btn-manual-info")) {
+        toggleExactInfo({ open: true, focus: true });
+      } else if (btn.classList.contains("btn-manual-edit")) {
+        startManualEdit(row.dataset.url);
+      } else if (btn.classList.contains("btn-manual-dup")) {
+        startManualDuplicate(row.dataset.url);
+      } else if (btn.classList.contains("btn-manual-del")) {
+        await removeManualName(row.dataset.url);
+      }
+    });
+
+    // The note under the address follows what is typed
+    tbody.addEventListener("input", (e) => {
+      if (e.target.classList.contains("manual-url-input")) {
+        updateManualUrlHint(e.target);
+      }
+    });
+
+    // The "i" button next to the description opens and closes the explanation
+    $("manualExactInfoBtn").addEventListener("click", () => toggleExactInfo());
+
+    // Enter saves and Escape cancels while typing in either field
+    on(tbody, "keydown", "Saving the tab name", async (e) => {
+      if (!e.target.classList.contains("manual-edit-input")) return;
+      if (e.key === "Enter") {
+        e.preventDefault();
+        await saveManualEdit();
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        cancelManualEdit();
+      }
+    });
+
+    on($("manualUndoBtn"), "click", "Restoring the tab name", async () => {
+      if (!lastRemovedManual) return;
+      const { url, title, index } = lastRemovedManual;
+      // Put it back where it was in the list
+      await sendManualUpdate({ url, newTitle: title, index });
+      await refreshManualNames();
+      showManualNotice(`Restored the name "${title}".`);
+      focusManualControl(url, ".btn-manual-edit");
+    });
+
+    // A tab renamed while this page is open shows up without a reload
+    if (browser.storage.onChanged) {
+      browser.storage.onChanged.addListener((changes) => {
+        if (changes.manualNames && !manualEdit) {
+          refreshManualNames().catch((err) =>
+            log.warn("Could not refresh the manually renamed tabs:", err),
+          );
+        }
+      });
+    }
+  }
+
+  /**
    * Live preview of the tab title for a sample page.
    */
   function updateLiveTester() {
+    // Runs on every change to the rule fields, so the hint stays in step too
+    updatePatternHint();
     const liveOutput = $("testLiveOutput");
     const pattern = $("rulePattern").value;
     const repl = $("ruleTitle").value;
@@ -680,7 +1248,7 @@
     });
 
     // Adds a rule, or updates the one being edited
-    ruleForm.addEventListener("submit", async (e) => {
+    on(ruleForm, "submit", "Saving the rule", async (e) => {
       e.preventDefault();
       clearFormErrors();
 
@@ -688,7 +1256,7 @@
       let pattern = $("rulePattern").value.trim();
       // For a plain website, accept a pasted address and keep only the site
       if (type === "domain") {
-        pattern = pattern.replace(/^https?:\/\//i, "").replace(/\/.*$/, "");
+        pattern = siteOnly(pattern);
       }
       const replacement = $("ruleTitle").value.trim();
       const containerId = $("ruleContainer").value;
@@ -747,6 +1315,7 @@
 
       const val = window.SmartTabValidators.validateRule(rule);
       if (!val.isValid) {
+        log.debug("Rule rejected by validation:", val.errors);
         setFieldError("rulePattern", "rulePatternError", val.errors.join(" "));
         $("rulePattern").focus();
         return;
@@ -786,38 +1355,45 @@
   }
 
   function bindAdminEvents() {
-    $("prefBookmarkNaming").addEventListener("change", async (e) => {
-      await window.SmartTabStorage.setPreferences({
+    on($("prefBookmarkNaming"), "change", "Saving the preference", async (e) => {
+      await savePreference({
         useBookmarkTitle: e.target.checked,
       });
-      await browser.runtime.sendMessage({ action: "RELOAD_RULES" });
+      await notifyBackground();
       flashPrefsStatus("Saved.");
     });
 
-    $("prefPersistentEnforcement").addEventListener("change", async (e) => {
-      await window.SmartTabStorage.setPreferences({
+    on($("prefPersistentEnforcement"), "change", "Saving the preference", async (e) => {
+      await savePreference({
         persistentEnforcement: e.target.checked,
       });
-      await browser.runtime.sendMessage({ action: "RELOAD_RULES" });
+      await notifyBackground();
       flashPrefsStatus("Saved.");
     });
 
     // Opt-in: move tabs into the tab group named on their matching rule
-    $("prefAutoGroupTabs").addEventListener("change", async (e) => {
+    on($("prefAutoGroupTabs"), "change", "Saving the preference", async (e) => {
       autoGroupEnabled = e.target.checked;
-      await window.SmartTabStorage.setPreferences({
+      await savePreference({
         autoGroupTabs: autoGroupEnabled,
       });
       updateGroupFieldState();
       // Applies the rules' groups to the tabs that are already open
-      await browser.runtime.sendMessage({ action: "RELOAD_RULES" });
+      await notifyBackground();
+      flashPrefsStatus("Saved.");
+    });
+
+    // Detailed console messages for diagnosing a problem (kept per device)
+    on($("prefDebugLogging"), "change", "Saving the preference", async (e) => {
+      await window.SmartTabLog.setDebugEnabled(e.target.checked);
+      log.info("Debug logging turned", e.target.checked ? "on" : "off");
       flashPrefsStatus("Saved.");
     });
 
     // Save auto clean days on input change
     const cleanDaysInput = $("prefAutoCleanDays");
     if (cleanDaysInput) {
-      cleanDaysInput.addEventListener("change", async (e) => {
+      on(cleanDaysInput, "change", "Saving the preference", async (e) => {
         let days = parseInt(e.target.value, 10);
         if (isNaN(days) || days < 0) {
           days = 0;
@@ -826,7 +1402,7 @@
           days = 365;
           e.target.value = 365;
         }
-        await window.SmartTabStorage.setPreferences({
+        await savePreference({
           autoCleanOldManualsDays: days,
         });
         // Trigger cleanup immediately
@@ -835,8 +1411,11 @@
       });
     }
 
-    $("exportBtn").addEventListener("click", async () => {
-      await window.SmartTabExporter.generateExport();
+    on($("exportBtn"), "click", "Exporting", async () => {
+      const result = await window.SmartTabExporter.generateExport();
+      showPageError(
+        result.success ? "" : "The export failed: " + result.error,
+      );
     });
 
     const fileInput = $("importFileInput");
@@ -844,14 +1423,14 @@
       fileInput.click();
     });
 
-    fileInput.addEventListener("change", async (e) => {
+    on(fileInput, "change", "Importing", async (e) => {
       const file = e.target.files[0];
       if (!file) return;
 
-      const reader = new FileReader();
-      reader.onload = async (evt) => {
+      try {
+        log.debug("Importing file", file.name, `(${file.size} bytes)`);
         const result = await window.SmartTabImporter.importFromJsonString(
-          evt.target.result,
+          await file.text(),
         );
         if (result.success) {
           alert(`Import successful! ${result.count} rules loaded.`);
@@ -859,23 +1438,26 @@
         } else {
           alert("Import failed:\n" + result.error);
         }
+      } finally {
+        // Lets the same file be chosen again
         fileInput.value = "";
-      };
-      reader.readAsText(file);
+      }
     });
 
-    $("resetBtn").addEventListener("click", async () => {
+    on($("resetBtn"), "click", "Resetting", async () => {
       if (
         confirm(
           "Are you sure you want to reset all rules and settings to factory defaults?",
         )
       ) {
-        await window.SmartTabStorage.saveAll({
+        const saved = await window.SmartTabStorage.saveAll({
           rules: [],
           manualNames: {},
           preferences: {},
         });
-        await browser.runtime.sendMessage({ action: "RELOAD_RULES" });
+        if (!saved) throw new Error("The reset could not be saved");
+        log.info("All rules, manual tab names and preferences were reset");
+        await notifyBackground();
         await loadSettingsAndRules();
         showNotice("All rules and settings were reset.");
       }
@@ -899,17 +1481,52 @@
         }
         if (data.pattern) $("rulePattern").value = data.pattern;
         if (data.replacement) $("ruleTitle").value = data.replacement;
+        updatePatternHint();
         // The title is the part most likely to need changing
         $("ruleTitle").focus();
         $("ruleTitle").select();
       } catch (err) {
-        console.warn("[SmartTabRenamer] Prefill parse error:", err);
+        // The page still opens with an empty form
+        log.warn("Could not read the rule passed from the tab menu:", err);
       }
     }
   }
 
+  /**
+   * Saves the rules and has the background script apply them to open tabs.
+   * @throws {Error} When the rules could not be saved.
+   */
   async function persistAndSync() {
-    await window.SmartTabStorage.setRules(rulesList);
-    await browser.runtime.sendMessage({ action: "RELOAD_RULES" });
+    const saved = await window.SmartTabStorage.setRules(rulesList);
+    if (!saved) throw new Error("The rules could not be saved");
+    log.debug("Rules saved:", rulesList.length);
+    showPageError("");
+    await notifyBackground();
+  }
+
+  /**
+   * @throws {Error} When the preference could not be saved.
+   */
+  async function savePreference(prefs) {
+    const saved = await window.SmartTabStorage.setPreferences(prefs);
+    if (!saved) throw new Error("The preference could not be saved");
+    log.info("Preference changed:", prefs);
+    showPageError("");
+  }
+
+  /**
+   * Asks the background script to re-apply the rules to open tabs.
+   * A failure here is not fatal: the change itself is already saved.
+   */
+  async function notifyBackground() {
+    try {
+      const response = await browser.runtime.sendMessage({
+        action: "RELOAD_RULES",
+      });
+      if (response && response.error) throw new Error(response.error);
+    } catch (err) {
+      // Open tabs pick the change up on their next load
+      log.warn("Saved, but open tabs could not be updated:", err);
+    }
   }
 })();

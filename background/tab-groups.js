@@ -8,6 +8,8 @@
 (() => {
   "use strict";
 
+  const log = window.SmartTabLog.create("TabGroups");
+
   class TabGroupsService {
     constructor() {
       // Pending work per "windowId|groupTitle", so that several tabs loading at
@@ -47,7 +49,8 @@
           this.moveTabIntoGroup(tab.id, { title, color: group.color }),
         );
       } catch (err) {
-        console.warn("[SmartTabRenamer:TabGroups] Could not group tab:", err);
+        // Grouping is a convenience; the tab simply stays where it is
+        log.warn("Could not move tab", tab && tab.id, "into its group:", err);
       }
     }
 
@@ -64,12 +67,16 @@
       let tab;
       try {
         tab = await browser.tabs.get(tabId);
-      } catch {
-        return; // Tab was closed in the meantime
+      } catch (err) {
+        log.debug("Tab", tabId, "was closed before it could be grouped");
+        return;
       }
 
       // Grouping a pinned tab would unpin it; leave pinned tabs alone
-      if (tab.pinned) return;
+      if (tab.pinned) {
+        log.debug("Tab", tabId, "is pinned; not moved into group", group.title);
+        return;
+      }
 
       const groups = await browser.tabGroups.query({ windowId: tab.windowId });
       const existing = groups.find(
@@ -79,6 +86,7 @@
       if (existing) {
         if (tab.groupId === existing.id) return;
         await browser.tabs.group({ groupId: existing.id, tabIds: [tab.id] });
+        log.debug("Tab", tabId, "moved into existing group", group.title);
         return;
       }
 
@@ -91,6 +99,7 @@
         props.color = group.color;
       }
       await browser.tabGroups.update(newGroupId, props);
+      log.debug("Tab", tabId, "moved into new group", group.title);
     }
 
     /**

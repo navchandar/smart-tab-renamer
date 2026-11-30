@@ -42,7 +42,16 @@
           readonly
           spellcheck="false"
         />
+        <!-- Shown only when the address has a ?query or #fragment -->
+        <p class="hint hint-info" id="urlPartsHint" hidden>
+          <span class="info-mark" aria-hidden="true">i</span>
+          This address has parts after <code>?</code> or <code>#</code>. The
+          name applies only while the whole address stays the same. To name
+          the page whatever comes after, make a rule in the settings.
+        </p>
       </div>
+
+      <p class="dialog-error" id="dialogError" role="alert"></p>
 
       <div class="actions">
         <button type="button" id="clearBtn" class="btn btn-secondary">
@@ -57,6 +66,7 @@
         <a href="#" id="openOptionsLink">Open all rules and settings</a>
       </div>
     </main>
+    <script src="../shared/logger.js"></script>
     <script src="rename-dialog.js"></script>
   </body>
 </html>

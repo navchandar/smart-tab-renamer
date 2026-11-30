@@ -28,6 +28,9 @@
       </header>
 
       <main id="main" class="app-content" tabindex="-1">
+        <!-- Shown only when something fails (for example a save) -->
+        <p class="page-error" id="pageError" role="alert" hidden></p>
+
         <!-- Section 1: Rules -->
         <section class="card" aria-labelledby="rulesHeading">
           <div class="card-header">
@@ -57,11 +60,13 @@
                   autocomplete="off"
                   spellcheck="false"
                   aria-required="true"
-                  aria-describedby="rulePatternHelp rulePatternError"
+                  aria-describedby="rulePatternHelp rulePatternHint rulePatternError"
                 />
                 <p class="field-help" id="rulePatternHelp">
                   The website, such as github.com.
                 </p>
+                <!-- Appears while typing an address that has parts after ? or # -->
+                <p class="field-hint" id="rulePatternHint" role="status" hidden></p>
                 <p class="field-error" id="rulePatternError" role="alert"></p>
               </div>
 
@@ -273,7 +278,10 @@
 
           <!-- Existing rules -->
           <div class="list-header">
-            <h3 id="rulesListHeading">Your rules</h3>
+            <h3 id="rulesListHeading">
+              Your rules
+              <span class="list-count" id="rulesCount"></span>
+            </h3>
             <div class="rules-notice" id="rulesNotice" role="status">
               <span id="rulesNoticeText"></span>
               <button type="button" class="link-btn" id="rulesUndoBtn" hidden>
@@ -335,6 +343,82 @@
                 </tr>
               </thead>
               <tbody id="rulesTableBody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Names given to single pages with "Rename Tab..." -->
+          <div class="list-header manual-header">
+            <h3 id="manualListHeading">
+              Manually renamed tabs
+              <span class="list-count" id="manualCount"></span>
+            </h3>
+            <div class="rules-notice" id="manualNotice" role="status">
+              <span id="manualNoticeText"></span>
+              <button type="button" class="link-btn" id="manualUndoBtn" hidden>
+                Undo
+              </button>
+            </div>
+          </div>
+          <p class="field-help manual-desc">
+            A name given with “Rename Tab…” applies to that one page address
+            and is used instead of any rule.
+            <button
+              type="button"
+              class="info-btn"
+              id="manualExactInfoBtn"
+              aria-label="About exact page addresses"
+              aria-expanded="false"
+              aria-controls="manualExactInfo"
+              title="About exact page addresses"
+            >
+              i
+            </button>
+          </p>
+          <!-- Opened by the info button above, and by the same button on a row -->
+          <div class="info-note" id="manualExactInfo" tabindex="-1" hidden>
+            <p>
+              <strong>The whole address has to match,</strong> including
+              anything after <code>?</code> or <code>#</code>.
+            </p>
+            <p>
+              For example, a name given to
+              <code
+                >https://docs.google.com/spreadsheets/d/xxx/edit?gid=984582641#gid=984582641</code
+              >
+              stops applying when you open another sheet in the same file,
+              because the number after <code>gid=</code> changes.
+            </p>
+            <p>
+              To name the page whatever comes after, use a rule instead. In the
+              rule form, open <strong>More options</strong>, set
+              <strong>Match</strong> to “Pages whose address starts with…”, and
+              enter the part that stays the same, such as
+              <code>https://docs.google.com/spreadsheets/d/xxx/</code>.
+            </p>
+          </div>
+          <p class="empty-note" id="manualEmpty">
+            No manually renamed tabs yet. Right-click a tab and choose “Rename
+            Tab…” to name a single page.
+          </p>
+          <div
+            class="table-responsive"
+            id="manualTableWrap"
+            role="region"
+            aria-labelledby="manualListHeading"
+            tabindex="0"
+            hidden
+          >
+            <table class="rules-table manual-table">
+              <thead>
+                <tr>
+                  <th scope="col">Page address</th>
+                  <th scope="col">Tab name</th>
+                  <th scope="col" class="col-actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="manualTableBody">
                 <!-- Dynamically populated -->
               </tbody>
             </table>
@@ -440,6 +524,27 @@
                 <span class="input-suffix" aria-hidden="true">days</span>
               </div>
             </div>
+
+            <div class="pref-row">
+              <div class="pref-text">
+                <label for="prefDebugLogging" class="pref-title"
+                  >Debug logging</label
+                >
+                <p class="pref-desc" id="prefDebugLoggingDesc">
+                  Writes detailed messages to the browser console to help find
+                  the cause of a problem. Leave off for normal use.
+                </p>
+              </div>
+              <span class="switch">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  id="prefDebugLogging"
+                  aria-describedby="prefDebugLoggingDesc"
+                />
+                <span class="switch-track" aria-hidden="true"></span>
+              </span>
+            </div>
           </div>
         </section>
 
@@ -511,6 +616,7 @@
     </div>
 
     <!-- Shared & Options Scripts -->
+    <script src="../shared/logger.js"></script>
     <script src="../shared/storage.js"></script>
     <script src="../shared/validators.js"></script>
     <script src="../shared/templates.js"></script>

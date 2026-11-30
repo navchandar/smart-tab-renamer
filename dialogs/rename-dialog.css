@@ -25,6 +25,8 @@
   --badge-text: #0c4a6e;
   --badge-border: #7dd3fc;
 
+  --danger-text: #991b1b;
+
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
@@ -50,6 +52,8 @@
     --badge-bg: #16324a;
     --badge-text: #bae6fd;
     --badge-border: #0369a1;
+
+    --danger-text: #fca5a5;
 
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
   }
@@ -177,6 +181,66 @@ input[readonly] {
   font-size: 12.5px;
   color: var(--text-muted);
   margin-top: 5px;
+}
+
+/* Note under the page address when it has a ?query or #fragment */
+.hint-info {
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: var(--accent-soft);
+  border: 1px solid var(--border-color);
+  border-left: 3px solid var(--accent-primary);
+  border-radius: 6px;
+  color: var(--text-main);
+}
+
+.hint-info code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-weight: 700;
+}
+
+.info-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-right: 4px;
+  border: 1.5px solid var(--accent-primary);
+  border-radius: 50%;
+  color: var(--accent-primary);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 11px;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: text-bottom;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Shown when the tab cannot be renamed or the name cannot be saved */
+.dialog-error {
+  color: var(--danger-text);
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.dialog-error:empty {
+  display: none;
+}
+
+.dialog-error::before {
+  content: "⚠ ";
+}
+
+input:disabled,
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 /* Actions */

@@ -1,56 +1,31 @@
 ## Smart Tab Renamer
 
-Firefox extension to permanently and automatically rename browser tabs using custom rules, container scoping, and persistent title enforcement.
+Firefox extension to rename browser tabs manually or automatically with rules. Titles stay put, even when a website tries to change them by using custom rules, container scoping, and persistent title enforcement.
 
-### Overview
-
-Smart Tab Renamer gives you permanent, rule-based control over tab titles, even if websites try to overwrite titles with notification count, alerts, etc.
-
-Tabs can be renamed manually via the context menu or automatically using domain, subdomain, path prefix, or regex patterns. Titles remain persistent even when web applications attempt to overwrite them dynamically using SPA scripts or `document.title` updates.
+[Documentation](https://navchandar.github.io/smart-tab-renamer/)
 
 ### Features
 
-- **Manual Tab Renaming**: Right-click any tab or page and choose **Rename Tab...** to set a custom title that survives page refreshes, tab switching, and session restores.
-- **Title Enforcement**: Uses `MutationObserver` monitoring and `document.title` descriptor trapping to prevent sites such as Gmail, Outlook, Jira, Teams, and GitHub from overwriting custom titles.
-- **Rule-Based Automation**: Rename tabs based on Exact URL, Path Prefix, Domain, Subdomain Wildcard (`*.company.com`), or Regular Expressions.
-- **Regex Capture Groups**: Extract values from URLs or original titles using `$1`, `$2`, etc. in replacement strings.
-- **Template Variables**: Use `%title%`, `%hostname%`, `%path%`, `%url%`, and `%container%` in dynamic titles.
-- **Firefox Multi-Account Containers**: Apply different names per container (for example, "Work Mail" and "Personal Mail").
-- **Tab Groups**: Optionally, give a rule a tab group and matching tabs are moved into it (the group is created if it does not exist). Off by default.
-- **Bookmark-Based Naming**: Optionally, use the same titles from matching Firefox bookmarks.
-- **Quick Rule Setup**: Use **Copy Rule From Current Tab...** to create a starter rule automatically.
-- **High Performance & Zero Telemetry**: Vanilla JavaScript implementation with precompiled regex caches, supporting 500+ rules and 100+ tabs with 0% idle CPU usage. No analytics, tracking, or remote scripts.
-- **Sync & Backup**: Sync rules with `browser.storage.sync` and import/export verified JSON backups.
+- **Rename one tab**: Right-click a tab or page and choose **Rename Tab...** option under this extension. The name is remembered for that page.
+- **Rules**: Rename every tab from a website, a subdomain wildcard (`*.company.com`), an address prefix, one exact page, or a regular expression.
+- **Dynamic titles**: Use `%title%`, `%hostname%`, `%path%`, `%url%`, `%container%`, and regex captures `$1` to `$9`.
+- **Locked titles**: Sites such as Gmail, Jira, Teams, and GitHub cannot overwrite a renamed tab's title.
+- **Containers and tab groups**: Limit a rule to one Firefox container, and optionally move matching tabs into a tab group.
+- **Bookmark names**: Optionally use a page's bookmark name as its tab title.
+- **Sync and backup**: Rules sync with Firefox Sync and can be exported or imported as JSON.
+- **Private**: No analytics, tracking, or remote scripts.
 
-### Usage
+### Quick Start
 
-#### Tab Context Menu
+1. To rename one tab, right-click it and choose **Rename Tab...**.
+2. To rename every tab from a website, open the settings page (`about:addons > Smart Tab Renamer > Preferences`, or **Open all rules and settings** in the toolbar popup), enter the website and the title you want, and choose **Add rule**.
 
-- **Rename Tab...**: Opens the quick rename dialog for the active tab.
-- **Clear Custom Name**: Restores the rule-generated or original title.
-- **Copy Rule From Current Tab...**: Creates a new rule pre-filled from the current page.
-
-#### Toolbar Action
-
-Click the Smart Tab Renamer toolbar icon to rename the active tab or view its container assignment.
-
-#### Settings & Rule Configuration
-
-Navigate to:
-
-`about:addons > Smart Tab Renamer > Preferences`
-
-Or click **Open All Rules & Settings** from the toolbar popup.
-
-- **Rules**: Enter a website and the tab title you want, then choose **Add rule**. Use **Edit** on a rule to change it in place; **Delete** can be undone.
-- **More options**: Open for match type (subdomains, address prefix, exact page, regex), container, tab group, priority, and a live test of the rule.
-- **Preferences**: Bookmark naming, title locking, tab grouping, and clean-up of old manual names.
-- **Backup and reset**: Export or import rules as JSON backups.
+Match types, priority, containers, tab groups, backups, and troubleshooting are covered in the documentation.
 
 ### Permissions Used
 
 - **tabs**: Monitor navigation, inspect URLs, and update tab titles.
-- **storage**: Store rules, templates, manual names, and preferences.
+- **storage**: Store rules, manual names, and preferences.
 - **menus**: Add context menu actions.
 - **contextualIdentities**: Detect Firefox container IDs and names.
 - **cookies**: Access container metadata via `cookieStoreId`.

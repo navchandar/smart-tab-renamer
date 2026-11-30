@@ -5,6 +5,8 @@
 (() => {
   "use strict";
 
+  const log = window.SmartTabLog.create("Containers");
+
   class ContainersBridge {
     constructor() {
       this.cache = new Map();
@@ -12,6 +14,8 @@
       if (this.hasPermission) {
         this.bindEvents();
         this.refreshCache();
+      } else {
+        log.debug("Containers are not available in this browser");
       }
     }
 
@@ -36,8 +40,10 @@
         identities.forEach((id) => {
           this.cache.set(id.cookieStoreId, id.name);
         });
+        log.debug("Container list refreshed:", this.cache.size, "container(s)");
       } catch (err) {
-        console.warn("[SmartTabRenamer:Containers] Query failed:", err);
+        // Happens when containers are switched off; names fall back to "Default"
+        log.warn("Could not read the container list:", err);
       }
     }
 
@@ -56,8 +62,9 @@
             this.cache.set(cookieStoreId, identity.name);
             return identity.name;
           }
-        } catch {
-          // Non-existent or default container
+        } catch (err) {
+          // Non-existent or default container (also private windows)
+          log.debug("No container found for", cookieStoreId, err);
         }
       }
       return "Default";
@@ -82,7 +89,8 @@
           { id: "firefox-default", name: "Default" },
           ...list,
         ];
-      } catch {
+      } catch (err) {
+        log.warn("Could not list containers:", err);
         return [{ id: "any", name: "Any Container" }];
       }
     }
