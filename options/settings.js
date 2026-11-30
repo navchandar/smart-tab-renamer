@@ -58,7 +58,7 @@
       label: "Regular expression",
       short: "Regular expression",
       placeholder: "e.g. ^https://jira\\.company\\.com/browse/PROJ-(\\d+)",
-      help: "Tested against the full page address. Use $1 to $9 in the tab title for captured groups.",
+      help: "Matched against the full page address. Text in (brackets) in the pattern can go in the tab title as $1, $2, and so on up to $9.",
     },
   };
 
@@ -340,8 +340,90 @@
       rule.type !== "domain" ||
       (rule.containerId && rule.containerId !== "any") ||
       Boolean(rule.group?.title) ||
-      (rule.priority || 50) !== (DEFAULT_PRIORITY_BY_TYPE[rule.type] || 50)
+      (rule.priority || 50) !== (DEFAULT_PRIORITY_BY_TYPE[rule.type] || 50) ||
+      (Array.isArray(rule.titleReplacements) &&
+        rule.titleReplacements.length > 0)
     );
+  }
+
+  function readTitleReplacementsFromForm() {
+    const list = $("titleReplacementsList");
+    if (!list) return [];
+    const rows = list.querySelectorAll(".title-repl-row");
+    const steps = [];
+    rows.forEach((row) => {
+      const find = row.querySelector(".title-repl-find")?.value ?? "";
+      const replace = row.querySelector(".title-repl-replace")?.value ?? "";
+      const regex = Boolean(
+        row.querySelector(".title-repl-regex-input")?.checked,
+      );
+      if (!find.trim()) return;
+      steps.push({ find: find.trim(), replace, regex });
+    });
+    return steps;
+  }
+
+  function appendTitleReplacementRow(
+    entry = { find: "", replace: "", regex: false },
+  ) {
+    const list = $("titleReplacementsList");
+    if (!list) return;
+
+    const row = document.createElement("div");
+    row.className = "title-repl-row";
+
+    const findGroup = document.createElement("div");
+    findGroup.className = "form-group";
+    const findLabel = document.createElement("label");
+    findLabel.textContent = "Find";
+    const findInput = document.createElement("input");
+    findInput.type = "text";
+    findInput.className = "title-repl-find";
+    findInput.placeholder = "e.g. · GitHub";
+    findInput.autocomplete = "off";
+    findInput.value = entry.find || "";
+    findGroup.append(findLabel, findInput);
+
+    const replaceGroup = document.createElement("div");
+    replaceGroup.className = "form-group";
+    const replaceLabel = document.createElement("label");
+    replaceLabel.textContent = "Replace with";
+    const replaceInput = document.createElement("input");
+    replaceInput.type = "text";
+    replaceInput.className = "title-repl-replace";
+    replaceInput.placeholder = "Leave blank to remove";
+    replaceInput.autocomplete = "off";
+    replaceInput.value = entry.replace ?? "";
+    replaceGroup.append(replaceLabel, replaceInput);
+
+    const regexWrap = document.createElement("label");
+    regexWrap.className = "title-repl-regex";
+    const regexInput = document.createElement("input");
+    regexInput.type = "checkbox";
+    regexInput.className = "title-repl-regex-input";
+    regexInput.checked = Boolean(entry.regex);
+    regexWrap.append(
+      regexInput,
+      document.createTextNode(" Regular expression"),
+    );
+
+    const removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.className = "btn btn-secondary btn-sm title-repl-remove";
+    removeBtn.textContent = "Remove";
+    removeBtn.setAttribute("aria-label", "Remove this find/replace step");
+
+    row.append(findGroup, replaceGroup, regexWrap, removeBtn);
+    list.appendChild(row);
+  }
+
+  function renderTitleReplacementsForm(steps) {
+    const list = $("titleReplacementsList");
+    if (!list) return;
+    list.replaceChildren();
+    if (Array.isArray(steps) && steps.length > 0) {
+      steps.forEach((step) => appendTitleReplacementRow(step));
+    }
   }
 
   /**
@@ -358,6 +440,7 @@
     $("ruleMoreOptions").open = false;
     $("rulePriority").value =
       DEFAULT_PRIORITY_BY_TYPE[$("ruleType").value] || 50;
+    renderTitleReplacementsForm([]);
     updatePatternField();
     updateGroupFieldState();
     updateLiveTester();
@@ -387,6 +470,7 @@
 
     $("ruleGroupTitle").value = rule.group?.title || "";
     if (rule.group?.color) $("ruleGroupColor").value = rule.group.color;
+    renderTitleReplacementsForm(rule.titleReplacements || []);
 
     $("ruleForm").classList.add("is-editing");
     $("ruleFormTitle").textContent = `Edit rule: ${rule.pattern}`;
@@ -415,7 +499,8 @@
 
     autoGroupEnabled = Boolean(prefs.autoGroupTabs);
     $("prefAutoGroupTabs").checked = autoGroupEnabled;
-    $("prefDebugLogging").checked = window.SmartTabLog.isDebugEnabled();
+    $("prefDebugLogging").checked =
+      window.SmartTabLog.isDebugEnabled() === true;
 
     // The rule list may have been replaced (import, reset), so drop any edit
     resetRuleForm();
@@ -563,6 +648,16 @@
         chips.appendChild(
           createBadge(
             `Container: ${containerObj ? containerObj.name : "Default"}`,
+          ),
+        );
+      }
+      if (
+        Array.isArray(rule.titleReplacements) &&
+        rule.titleReplacements.length > 0
+      ) {
+        chips.appendChild(
+          createBadge(
+            `Find/replace: ${rule.titleReplacements.length} step${rule.titleReplacements.length === 1 ? "" : "s"}`,
           ),
         );
       }
@@ -912,7 +1007,9 @@
         !manualEdit.originalUrl &&
         manualEdit.afterUrl === entry.url
       ) {
-        tbody.appendChild(createManualEditRow(manualEdit.url, manualEdit.title));
+        tbody.appendChild(
+          createManualEditRow(manualEdit.url, manualEdit.title),
+        );
       }
     });
   }
@@ -1003,7 +1100,8 @@
 
     // Remember where focus should land once this row is gone
     const row = findManualRow(url);
-    let neighbour = row && (row.nextElementSibling || row.previousElementSibling);
+    let neighbour =
+      row && (row.nextElementSibling || row.previousElementSibling);
     if (neighbour && !neighbour.dataset.url) neighbour = null;
     const neighbourUrl = neighbour ? neighbour.dataset.url : null;
 
@@ -1071,7 +1169,9 @@
     manualEdit = null;
     await refreshManualNames();
     showManualNotice(
-      edit.originalUrl ? `Saved the name "${title}".` : `Added the name "${title}".`,
+      edit.originalUrl
+        ? `Saved the name "${title}".`
+        : `Added the name "${title}".`,
     );
     focusManualControl(url, ".btn-manual-edit");
   }
@@ -1196,6 +1296,7 @@
       url,
       containerName: "Work",
       regexMatches,
+      titleReplacements: readTitleReplacementsFromForm(),
     });
 
     liveOutput.textContent = result || "(No Match)";
@@ -1313,6 +1414,13 @@
         delete rule.group;
       }
 
+      const titleReplacements = readTitleReplacementsFromForm();
+      if (titleReplacements.length > 0) {
+        rule.titleReplacements = titleReplacements;
+      } else {
+        delete rule.titleReplacements;
+      }
+
       const val = window.SmartTabValidators.validateRule(rule);
       if (!val.isValid) {
         log.debug("Rule rejected by validation:", val.errors);
@@ -1344,6 +1452,21 @@
         $(id).addEventListener("input", updateLiveTester);
       },
     );
+
+    $("addTitleReplacementBtn").addEventListener("click", () => {
+      appendTitleReplacementRow();
+      updateLiveTester();
+    });
+
+    $("titleReplacementsList").addEventListener("input", updateLiveTester);
+    $("titleReplacementsList").addEventListener("change", updateLiveTester);
+    $("titleReplacementsList").addEventListener("click", (e) => {
+      const btn = e.target.closest(".title-repl-remove");
+      if (!btn) return;
+      const row = btn.closest(".title-repl-row");
+      row?.remove();
+      updateLiveTester();
+    });
   }
 
   function bindFilterEvents() {
@@ -1355,21 +1478,31 @@
   }
 
   function bindAdminEvents() {
-    on($("prefBookmarkNaming"), "change", "Saving the preference", async (e) => {
-      await savePreference({
-        useBookmarkTitle: e.target.checked,
-      });
-      await notifyBackground();
-      flashPrefsStatus("Saved.");
-    });
+    on(
+      $("prefBookmarkNaming"),
+      "change",
+      "Saving the preference",
+      async (e) => {
+        await savePreference({
+          useBookmarkTitle: e.target.checked,
+        });
+        await notifyBackground();
+        flashPrefsStatus("Saved.");
+      },
+    );
 
-    on($("prefPersistentEnforcement"), "change", "Saving the preference", async (e) => {
-      await savePreference({
-        persistentEnforcement: e.target.checked,
-      });
-      await notifyBackground();
-      flashPrefsStatus("Saved.");
-    });
+    on(
+      $("prefPersistentEnforcement"),
+      "change",
+      "Saving the preference",
+      async (e) => {
+        await savePreference({
+          persistentEnforcement: e.target.checked,
+        });
+        await notifyBackground();
+        flashPrefsStatus("Saved.");
+      },
+    );
 
     // Opt-in: move tabs into the tab group named on their matching rule
     on($("prefAutoGroupTabs"), "change", "Saving the preference", async (e) => {
@@ -1413,9 +1546,7 @@
 
     on($("exportBtn"), "click", "Exporting", async () => {
       const result = await window.SmartTabExporter.generateExport();
-      showPageError(
-        result.success ? "" : "The export failed: " + result.error,
-      );
+      showPageError(result.success ? "" : "The export failed: " + result.error);
     });
 
     const fileInput = $("importFileInput");

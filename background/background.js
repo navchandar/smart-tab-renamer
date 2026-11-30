@@ -197,14 +197,18 @@
               }
               // The content script only ever reports the page's own title,
               // never one it was told to show, so it can be used as it is.
+              const reported =
+                typeof payload.newTitle === "string" ? payload.newTitle : "";
               const { title: enforcedTitle } =
                 await window.SmartTabManager.resolve(sender.tab, {
-                  pageTitle:
-                    typeof payload.newTitle === "string"
-                      ? payload.newTitle
-                      : "",
+                  pageTitle: reported,
                 });
-              sendResponse({ enforcedTitle });
+              sendResponse({
+                enforcedTitle:
+                  typeof enforcedTitle === "string" && enforcedTitle
+                    ? enforcedTitle
+                    : null,
+              });
               break;
             }
 

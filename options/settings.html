@@ -36,8 +36,8 @@
           <div class="card-header">
             <h2 id="rulesHeading">Rules</h2>
             <p class="section-desc">
-              A rule renames every tab from a website. Enter the website and
-              the title you want.
+              A rule renames every tab from a website. Enter the website and the
+              title you want.
             </p>
           </div>
 
@@ -66,7 +66,12 @@
                   The website, such as github.com.
                 </p>
                 <!-- Appears while typing an address that has parts after ? or # -->
-                <p class="field-hint" id="rulePatternHint" role="status" hidden></p>
+                <p
+                  class="field-hint"
+                  id="rulePatternHint"
+                  role="status"
+                  hidden
+                ></p>
                 <p class="field-error" id="rulePatternError" role="alert"></p>
               </div>
 
@@ -81,7 +86,7 @@
                   aria-describedby="ruleTitleError"
                 />
                 <div class="field-help" id="ruleTitleHelp">
-                  <span id="tokenGroupLabel">Add to the title:</span>
+                  <span id="tokenGroupLabel">Insert into tab title:</span>
                   <span
                     class="token-row"
                     role="group"
@@ -130,7 +135,8 @@
               <summary>
                 <span class="summary-label">More options</span>
                 <span class="summary-hint"
-                  >match type, container, tab group, priority, test</span
+                  >match type, find/replace, container, tab group, priority,
+                  test</span
                 >
               </summary>
 
@@ -157,7 +163,10 @@
 
                 <div class="form-group">
                   <label for="ruleContainer">Container</label>
-                  <select id="ruleContainer" aria-describedby="ruleContainerHelp">
+                  <select
+                    id="ruleContainer"
+                    aria-describedby="ruleContainerHelp"
+                  >
                     <option value="any">Any Container</option>
                   </select>
                   <p class="field-help" id="ruleContainerHelp">
@@ -224,6 +233,25 @@
                     Go to that setting
                   </button>
                 </p>
+              </fieldset>
+
+              <fieldset class="option-fieldset" id="titleReplacementsFieldset">
+                <legend>Find and replace in the page title</legend>
+                <p class="field-help" id="titleReplacementsHelp">
+                  Changes what the site called the page before your tab title is
+                  built. Use with <strong>Page title</strong> in Tab title
+                  above. Steps run in order, top to bottom. Leave
+                  <strong>Replace with</strong> blank to remove the matched
+                  text.
+                </p>
+                <div id="titleReplacementsList"></div>
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-sm"
+                  id="addTitleReplacementBtn"
+                >
+                  Add another step
+                </button>
               </fieldset>
 
               <fieldset class="option-fieldset test-sandbox">
@@ -362,8 +390,8 @@
             </div>
           </div>
           <p class="field-help manual-desc">
-            A name given with “Rename Tab…” applies to that one page address
-            and is used instead of any rule.
+            A name given with “Rename Tab…” applies to that one page address and
+            is used instead of any rule.
             <button
               type="button"
               class="info-btn"
@@ -619,6 +647,7 @@
     <script src="../shared/logger.js"></script>
     <script src="../shared/storage.js"></script>
     <script src="../shared/validators.js"></script>
+    <script src="../shared/title-sanitize.js"></script>
     <script src="../shared/templates.js"></script>
     <script src="importer.js"></script>
     <script src="exporter.js"></script>

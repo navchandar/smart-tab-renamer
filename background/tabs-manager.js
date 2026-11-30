@@ -7,6 +7,39 @@
   "use strict";
 
   const log = window.SmartTabLog.create("Tabs");
+  const sanitize =
+    window.SmartTabTitleSanitize &&
+    typeof window.SmartTabTitleSanitize.sanitize === "function"
+      ? window.SmartTabTitleSanitize.sanitize.bind(window.SmartTabTitleSanitize)
+      : (value) => (value == null ? "" : String(value));
+
+  /**
+   * First bookmark with a non-empty title, or null when none qualify.
+   * @param {unknown} results Return value of bookmarks.search()
+   * @returns {string|null}
+   */
+  function pickUsableBookmarkTitle(results) {
+    if (!Array.isArray(results)) return null;
+
+    for (const entry of results) {
+      if (!entry || typeof entry !== "object") continue;
+
+      let raw = entry.title;
+      if (raw == null) continue;
+      if (typeof raw !== "string") {
+        try {
+          raw = String(raw);
+        } catch {
+          continue;
+        }
+      }
+
+      const title = sanitize(raw).trim();
+      if (title) return title;
+    }
+
+    return null;
+  }
 
   class TabsManager {
     constructor() {
@@ -39,7 +72,12 @@
         const info = await browser.tabs.sendMessage(tabId, {
           action: "GET_PAGE_TITLE",
         });
-        if (info && typeof info.title === "string") return info;
+        if (info && typeof info.title === "string") {
+          return {
+            title: sanitize(info.title),
+            ready: Boolean(info.ready),
+          };
+        }
       } catch (err) {
         // Expected while a tab is still loading, or on a restricted page
         log.debug("Tab", tabId, "cannot be asked for its title yet:", err);
@@ -60,17 +98,19 @@
     async getPageTitle(tab, reported) {
       const state = this.getTabState(tab.id);
       if (typeof reported === "string") {
-        state.originalTitle = reported;
-        return reported;
+        const safe = sanitize(reported);
+        state.originalTitle = safe;
+        return safe;
       }
 
       const info = await this.fetchPageTitle(tab.id);
       // Not reachable, or the page has not set a title yet. Either way the
       // content script reports the title as soon as it has one.
-      if (!info || (!info.ready && !info.title)) return null;
+      if (!info || (!info.ready && info.title === "")) return null;
 
-      state.originalTitle = info.title;
-      return info.title;
+      const safe = sanitize(info.title);
+      state.originalTitle = safe;
+      return safe;
     }
 
     /**
@@ -115,24 +155,30 @@
           );
         }
         if (activeManual) {
-          state.calculatedTitle = activeManual;
-          log.debug("Tab", tab.id, "uses its manual name:", activeManual);
-          return { title: activeManual, waiting: false };
+          const manualTitle = sanitize(activeManual);
+          if (!manualTitle) {
+            log.debug("Tab", tab.id, "has an empty manual name; skipping");
+          } else {
+            state.calculatedTitle = manualTitle;
+            log.debug("Tab", tab.id, "uses its manual name:", manualTitle);
+            return { title: manualTitle, waiting: false };
+          }
         }
 
         // Tier 2: Check Bookmark Name (if enabled in user preferences)
         if (prefs.useBookmarkTitle && browser.bookmarks) {
           try {
             const bookmarks = await browser.bookmarks.search({ url: tab.url });
-            if (bookmarks && bookmarks.length > 0 && bookmarks[0].title) {
-              state.calculatedTitle = bookmarks[0].title;
+            const bookmarkTitle = pickUsableBookmarkTitle(bookmarks);
+            if (bookmarkTitle) {
+              state.calculatedTitle = bookmarkTitle;
               log.debug(
                 "Tab",
                 tab.id,
                 "uses its bookmark name:",
-                bookmarks[0].title,
+                bookmarkTitle,
               );
-              return { title: bookmarks[0].title, waiting: false };
+              return { title: bookmarkTitle, waiting: false };
             }
           } catch (err) {
             // Some addresses cannot be searched; carry on with the rules
@@ -147,11 +193,21 @@
         );
 
         if (match) {
+          const ruleTemplate =
+            typeof match.rule.replacement === "string"
+              ? match.rule.replacement
+              : "";
           // Only ask the page for its title when the rule actually uses it
           let rawTitle = "";
-          if (match.rule.replacement.includes("%title%")) {
-            rawTitle = await this.getPageTitle(tab, pageTitle);
-            if (rawTitle === null) {
+          const needsPageTitle =
+            ruleTemplate.includes("%title%") ||
+            (Array.isArray(match.rule.titleReplacements) &&
+              match.rule.titleReplacements.some(
+                (step) => step && step.find && String(step.find).length > 0,
+              ));
+          if (needsPageTitle) {
+            const page = await this.getPageTitle(tab, pageTitle);
+            if (page === null) {
               log.debug(
                 "Tab",
                 tab.id,
@@ -161,21 +217,28 @@
               );
               return { title: null, waiting: true };
             }
+            rawTitle = page;
           }
 
           const containerName =
-            await window.SmartTabContainers.getContainerName(
-              tab.cookieStoreId,
+            await window.SmartTabContainers.getContainerName(tab.cookieStoreId);
+          const resolvedTitle = window.SmartTabTemplates.resolve(ruleTemplate, {
+            rawTitle,
+            url: tab.url,
+            containerName,
+            regexMatches: match.regexMatches,
+            titleReplacements: match.rule.titleReplacements,
+          });
+          if (!resolvedTitle) {
+            log.debug(
+              "Tab",
+              tab.id,
+              "rule",
+              match.rule.id,
+              "resolved to an empty title; leaving the tab alone",
             );
-          const resolvedTitle = window.SmartTabTemplates.resolve(
-            match.rule.replacement,
-            {
-              rawTitle,
-              url: tab.url,
-              containerName,
-              regexMatches: match.regexMatches,
-            },
-          );
+            return nothing;
+          }
           state.calculatedTitle = resolvedTitle;
           log.debug(
             "Tab",
@@ -207,11 +270,12 @@
     }
 
     async applyTitleToTab(tabId, title) {
-      if (!title) return;
+      const safe = sanitize(title);
+      if (!safe) return;
       try {
         await browser.tabs.sendMessage(tabId, {
           action: "ENFORCE_TITLE",
-          payload: { title },
+          payload: { title: safe },
         });
       } catch (err) {
         // Expected while a tab is still loading, or on a restricted page
@@ -237,10 +301,11 @@
      * @throws {Error} When the name could not be saved.
      */
     async setManualTabName(tabId, url, customTitle) {
-      const title =
+      let title =
         typeof customTitle === "string" && customTitle.trim()
-          ? customTitle.trim()
+          ? sanitize(customTitle.trim())
           : null;
+      if (title === "") title = null;
       const state = this.getTabState(tabId);
       state.manualName = title;
 

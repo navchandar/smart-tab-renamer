@@ -93,6 +93,40 @@
         errors.push("Replacement template cannot be blank.");
       }
 
+      if (rule.titleReplacements !== undefined) {
+        if (!Array.isArray(rule.titleReplacements)) {
+          errors.push("titleReplacements must be an array.");
+        } else {
+          rule.titleReplacements.forEach((step, idx) => {
+            if (!step || typeof step !== "object") {
+              errors.push(`Title replacement #${idx + 1} is not valid.`);
+              return;
+            }
+            if (typeof step.find !== "string" || step.find.trim() === "") {
+              errors.push(
+                `Title replacement #${idx + 1}: "find" cannot be blank.`,
+              );
+            } else if (step.regex) {
+              try {
+                new RegExp(step.find);
+              } catch (err) {
+                errors.push(
+                  `Title replacement #${idx + 1}: invalid regular expression (${err.message}).`,
+                );
+              }
+            }
+            if (
+              step.replace !== undefined &&
+              typeof step.replace !== "string"
+            ) {
+              errors.push(
+                `Title replacement #${idx + 1}: "replace" must be a string.`,
+              );
+            }
+          });
+        }
+      }
+
       // Optional tab group: { title, color }
       if (rule.group !== undefined && rule.group !== null) {
         if (

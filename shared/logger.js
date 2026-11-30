@@ -26,7 +26,12 @@
   async function loadDebugFlag() {
     try {
       const stored = await browser.storage.local.get(DEBUG_KEY);
-      debugEnabled = Boolean(stored && stored[DEBUG_KEY]);
+      const raw = stored && stored[DEBUG_KEY];
+      debugEnabled = raw === true;
+      // First run or a bad stored value stays off; persist the quiet default
+      if (raw !== true && raw !== false) {
+        await browser.storage.local.set({ [DEBUG_KEY]: false });
+      }
     } catch (err) {
       // Storage is unavailable; stay at the quiet default
       debugEnabled = false;
@@ -40,7 +45,7 @@
   try {
     browser.storage.onChanged.addListener((changes, areaName) => {
       if (areaName === "local" && changes[DEBUG_KEY]) {
-        debugEnabled = Boolean(changes[DEBUG_KEY].newValue);
+        debugEnabled = changes[DEBUG_KEY].newValue === true;
       }
     });
   } catch (err) {

@@ -2,13 +2,17 @@
 
 Firefox extension to rename browser tabs manually or automatically with rules. Titles stay put, even when a website tries to change them by using custom rules, container scoping, and persistent title enforcement.
 
+Install this add-on from [Mozilla](https://addons.mozilla.org/en-US/firefox/addon/smart-tab-rename/)
+
 [Documentation](https://navchandar.github.io/smart-tab-renamer/)
+
 
 ### Features
 
 - **Rename one tab**: Right-click a tab or page and choose **Rename Tab...** option under this extension. The name is remembered for that page.
 - **Rules**: Rename every tab from a website, a subdomain wildcard (`*.company.com`), an address prefix, one exact page, or a regular expression.
 - **Dynamic titles**: Use `%title%`, `%hostname%`, `%path%`, `%url%`, `%container%`, and regex captures `$1` to `$9`.
+- **Title find/replace**: Per rule, strip or replace text in the page title before placeholders are applied (literal or RegExp).
 - **Locked titles**: Sites such as Gmail, Jira, Teams, and GitHub cannot overwrite a renamed tab's title.
 - **Containers and tab groups**: Limit a rule to one Firefox container, and optionally move matching tabs into a tab group.
 - **Bookmark names**: Optionally use a page's bookmark name as its tab title.

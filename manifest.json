@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Smart Tab Renamer",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Rename browser tabs with intuitive rules, container support, and persistent title enforcement",
   "author": "navchandar",
   "homepage_url": "https://github.com/navchandar/smart-tab-renamer",
@@ -24,6 +24,7 @@
       "shared/logger.js",
       "shared/storage.js",
       "shared/validators.js",
+      "shared/title-sanitize.js",
       "shared/templates.js",
       "background/containers.js",
       "background/rules-engine.js",
@@ -35,7 +36,11 @@
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["shared/logger.js", "content/title-controller.js"],
+      "js": [
+        "shared/logger.js",
+        "shared/title-sanitize.js",
+        "content/title-controller.js"
+      ],
       "run_at": "document_start",
       "all_frames": false
     }

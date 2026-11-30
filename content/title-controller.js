@@ -22,6 +22,11 @@
   const log = window.SmartTabLog
     ? window.SmartTabLog.create("Content")
     : { debug: noop, info: noop, warn: noop, error: noop };
+  const sanitize =
+    window.SmartTabTitleSanitize &&
+    typeof window.SmartTabTitleSanitize.sanitize === "function"
+      ? window.SmartTabTitleSanitize.sanitize.bind(window.SmartTabTitleSanitize)
+      : (value) => (value == null ? "" : String(value));
 
   // Left on <html> so that a new copy of this script (after the extension is
   // reloaded or updated) can tell its predecessor's title from the page's own.
@@ -77,9 +82,11 @@
   }
 
   function writeTitle(title) {
+    const safe = sanitize(title);
+    if (!safe) return;
     try {
-      writeMarker(title);
-      document.title = title;
+      writeMarker(safe);
+      document.title = safe;
     } catch (err) {
       log.warn("Could not set the tab title:", err);
     }
@@ -158,7 +165,7 @@
    * Runs whenever the document's title may have changed.
    */
   function onTitleChanged() {
-    const current = document.title;
+    const current = sanitize(document.title);
 
     // Our own write, or the page happens to agree: nothing to do
     if (enforcedTitle && norm(current) === norm(enforcedTitle)) return;
@@ -212,9 +219,10 @@
     // Until now this script has written nothing, so the title in the document
     // is the page's own, unless an earlier copy of this script left its mark.
     const marker = readMarker();
-    const current = document.title;
-    pageTitle =
-      marker && norm(current) === norm(marker.applied) ? marker.page : current;
+    const current = sanitize(document.title);
+    pageTitle = sanitize(
+      marker && norm(current) === norm(marker.applied) ? marker.page : current,
+    );
 
     ready = true;
     startObserver();
@@ -230,7 +238,8 @@
     try {
       switch (message.action) {
         case "ENFORCE_TITLE": {
-          enforcedTitle = payload.title || null;
+          const safe = sanitize(payload.title);
+          enforcedTitle = safe || null;
           log.debug("Title to keep:", enforcedTitle);
           applyEnforcedTitle();
           break;
@@ -244,7 +253,7 @@
         // The background script forgets tabs when Firefox suspends it, and
         // asks here for the page's own title when it needs it again.
         case "GET_PAGE_TITLE": {
-          return Promise.resolve({ title: pageTitle, ready });
+          return Promise.resolve({ title: sanitize(pageTitle), ready });
         }
 
         case "PROMPT_MANUAL_RENAME": {
@@ -266,9 +275,7 @@
                   log.error("The tab could not be renamed:", response.error);
                 }
               })
-              .catch((err) =>
-                log.error("The tab could not be renamed:", err),
-              );
+              .catch((err) => log.error("The tab could not be renamed:", err));
           }
           break;
         }

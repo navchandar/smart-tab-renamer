@@ -510,6 +510,38 @@ input[aria-invalid="true"] {
   margin-bottom: 0;
 }
 
+#titleReplacementsList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin: 0.625rem 0;
+}
+
+.title-repl-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto auto;
+  gap: 0.5rem;
+  align-items: end;
+}
+
+.title-repl-row .form-group {
+  margin: 0;
+}
+
+.title-repl-row .title-repl-regex {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  padding-bottom: 0.35rem;
+}
+
+.btn-sm {
+  font-size: 0.875rem;
+  padding: 0.35rem 0.75rem;
+}
+
 .sandbox-result {
   font-size: 0.9375rem;
   margin-top: 0.875rem;
@@ -1013,7 +1045,8 @@ input[aria-invalid="true"] {
   .editor-basic,
   .options-grid,
   .options-grid.two-col,
-  .admin-actions {
+  .admin-actions,
+  .title-repl-row {
     grid-template-columns: 1fr;
   }
 
