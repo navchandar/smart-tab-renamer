@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
   "name": "Smart Tab Renamer",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Rename browser tabs with intuitive rules, container support, and persistent title enforcement",
   "author": "navchandar",
-  "homepage_url": "https://github.com/navchandar/smart-tab-renamer",
+  "homepage_url": "https://navchandar.github.io/smart-tab-renamer/",
   "icons": {
     "48": "icons/icon.svg",
     "96": "icons/icon.svg"

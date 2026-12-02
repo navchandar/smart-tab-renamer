@@ -161,7 +161,7 @@ main:focus {
 }
 
 .app-layout {
-  max-width: 1100px;
+  max-width: 1360px;
   margin: 0 auto;
 }
 
@@ -173,6 +173,68 @@ main:focus {
   align-items: center;
   gap: 1rem;
   margin-bottom: 1.75rem;
+}
+
+.header-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.header-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.header-links a {
+  color: var(--accent-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+/* Main two-column layout: a jump-to-section nav beside the page content.
+   Makes use of the extra width on a wide monitor instead of leaving it
+   empty on either side. */
+.layout-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.75rem;
+}
+
+.side-nav {
+  position: sticky;
+  top: 1.25rem;
+  flex: 0 0 13rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 0.75rem;
+  box-shadow: var(--shadow-card);
+}
+
+.side-nav a {
+  display: block;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  color: var(--text-main);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.side-nav a:hover {
+  background: var(--accent-soft);
+}
+
+.app-content {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .brand {
@@ -608,7 +670,9 @@ input[aria-invalid="true"] {
    focusable, so it can be scrolled with the keyboard as well. */
 .table-responsive {
   overflow: auto;
-  max-height: 21.5rem;
+  /* Grows with a taller window so more rows show without scrolling, but
+     never grows so tall that the list alone fills the screen. */
+  max-height: min(34rem, 55vh);
   border: 1px solid var(--border-color);
   border-radius: 8px;
   /* Keeps a focused row clear of the sticky header */
@@ -1040,6 +1104,28 @@ input[aria-invalid="true"] {
   color: var(--text-main);
 }
 
+/* A narrower window: the side nav moves above the content as a horizontal,
+   scrollable bar instead of a column next to it. */
+@media (max-width: 1000px) {
+  .layout-body {
+    flex-direction: column;
+  }
+
+  .side-nav {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    flex: none;
+    flex-direction: row;
+    overflow-x: auto;
+    width: 100%;
+  }
+
+  .side-nav a {
+    white-space: nowrap;
+  }
+}
+
 /* Narrow windows and high zoom: stack instead of scrolling sideways */
 @media (max-width: 760px) {
   .editor-basic,
@@ -1048,6 +1134,10 @@ input[aria-invalid="true"] {
   .admin-actions,
   .title-repl-row {
     grid-template-columns: 1fr;
+  }
+
+  .header-right {
+    align-items: flex-start;
   }
 
   .span-2 {

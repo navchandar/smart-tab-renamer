@@ -289,6 +289,53 @@
   }
 
   /**
+   * Once the user has started typing a value, a warning that it was left
+   * blank no longer applies.
+   */
+  function clearFieldErrorOnceTyped(inputId, errorId) {
+    if ($(inputId).value.trim() === "") return;
+    $(errorId).textContent = "";
+    $(inputId).removeAttribute("aria-invalid");
+  }
+
+  /**
+   * Opens "More options" with a slide-down animation instead of snapping
+   * open, since this is triggered by typing rather than a deliberate click.
+   */
+  function openMoreOptionsSmoothly() {
+    const details = $("ruleMoreOptions");
+    if (details.open) return;
+
+    const content = $("ruleMoreOptionsContent");
+    const reduceMotion =
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!content || reduceMotion) {
+      details.open = true;
+      return;
+    }
+
+    details.open = true;
+    const target = content.scrollHeight;
+    content.style.overflow = "hidden";
+    content.style.maxHeight = "0px";
+    // Forces layout so the browser animates from 0 instead of the open height
+    content.getBoundingClientRect();
+    content.style.transition = "max-height 0.25s ease";
+
+    const finish = () => {
+      content.style.maxHeight = "";
+      content.style.overflow = "";
+      content.style.transition = "";
+      content.removeEventListener("transitionend", finish);
+    };
+    content.addEventListener("transitionend", finish);
+    requestAnimationFrame(() => {
+      content.style.maxHeight = target + "px";
+    });
+  }
+
+  /**
    * Shows a short status message above the rule list. Screen readers announce
    * it. With { undo: true } it offers to restore the rule that was deleted.
    */
@@ -1452,6 +1499,22 @@
         $(id).addEventListener("input", updateLiveTester);
       },
     );
+
+    // A warning about a blank field no longer applies once typing starts
+    $("rulePattern").addEventListener("input", () =>
+      clearFieldErrorOnceTyped("rulePattern", "rulePatternError"),
+    );
+    $("ruleTitle").addEventListener("input", () =>
+      clearFieldErrorOnceTyped("ruleTitle", "ruleTitleError"),
+    );
+
+    // Typing a tab title while a website is already entered means the user
+    // is engaged with the form, so reveal the optional fields for them.
+    $("ruleTitle").addEventListener("input", () => {
+      if ($("rulePattern").value.trim() && $("ruleTitle").value.trim()) {
+        openMoreOptionsSmoothly();
+      }
+    });
 
     $("addTitleReplacementBtn").addEventListener("click", () => {
       appendTitleReplacementRow();

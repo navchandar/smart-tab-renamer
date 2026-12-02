@@ -21,13 +21,38 @@
             </p>
           </div>
         </div>
-        <div class="header-badges">
-          <span class="badge" id="syncStatusBadge">Sync: Active</span>
-          <span class="badge badge-info" id="ruleCountBadge">0 rules</span>
+        <div class="header-right">
+          <div class="header-badges">
+            <span class="badge" id="syncStatusBadge">Sync: Active</span>
+            <span class="badge badge-info" id="ruleCountBadge">0 rules</span>
+          </div>
+          <nav class="header-links" aria-label="More about this extension">
+            <a
+              href="https://github.com/navchandar/smart-tab-renamer"
+              target="_blank"
+              rel="noopener noreferrer"
+              >GitHub<span class="visually-hidden"> (opens in a new tab)</span></a
+            >
+            <a
+              href="https://navchandar.github.io/smart-tab-renamer/"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Help<span class="visually-hidden"> (opens in a new tab)</span></a
+            >
+          </nav>
         </div>
       </header>
 
-      <main id="main" class="app-content" tabindex="-1">
+      <div class="layout-body">
+        <nav class="side-nav" aria-label="Jump to section">
+          <a href="#rulesHeading">Rules</a>
+          <a href="#rulesListHeading">Your rules</a>
+          <a href="#manualListHeading">Manually renamed tabs</a>
+          <a href="#prefsHeading">Preferences</a>
+          <a href="#backupHeading">Backup and reset</a>
+        </nav>
+
+        <main id="main" class="app-content" tabindex="-1">
         <!-- Shown only when something fails (for example a save) -->
         <p class="page-error" id="pageError" role="alert" hidden></p>
 
@@ -140,6 +165,7 @@
                 >
               </summary>
 
+              <div class="more-options-content" id="ruleMoreOptionsContent">
               <div class="options-grid">
                 <div class="form-group">
                   <label for="ruleType">Match</label>
@@ -287,6 +313,7 @@
                   >
                 </p>
               </fieldset>
+              </div>
             </details>
 
             <div class="editor-actions">
@@ -640,7 +667,8 @@
             </div>
           </div>
         </section>
-      </main>
+        </main>
+      </div>
     </div>
 
     <!-- Shared & Options Scripts -->

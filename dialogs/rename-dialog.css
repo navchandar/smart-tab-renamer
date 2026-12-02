@@ -310,6 +310,40 @@ input:disabled,
   content: " →";
 }
 
+/* A row of plain icon links (GitHub, Help) below the main footer link */
+.footer-icon-row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.icon-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 8px;
+  color: var(--text-muted);
+}
+
+.icon-link:hover {
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+}
+
+.icon-link::after {
+  content: none;
+}
+
+.icon-link svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
