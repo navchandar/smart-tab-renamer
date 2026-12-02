@@ -1,1491 +1,1705 @@
 <!doctype html>
 <html lang="en">
+   <head>
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <meta name="color-scheme" content="light dark" />
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="color-scheme" content="light dark" />
+      <title>Smart Tab Renamer | Firefox Extension</title>
+      <meta
+         name="description"
+         content="Firefox extension to rename browser tabs by hand or automatically with rules, with container scoping, tab groups and titles that stay locked."
+      />
+      <meta
+         name="keywords"
+         content="Firefox extension, rename tabs, tab title, tab rules, Multi-Account Containers, tab groups, browser productivity"
+      />
+      <meta name="author" content="Naveenchandar" />
 
-  <title>Smart Tab Renamer | Firefox Extension</title>
-  <meta name="description"
-    content="Firefox extension to rename browser tabs by hand or automatically with rules, with container scoping, tab groups and titles that stay locked." />
-  <meta name="keywords"
-    content="Firefox extension, rename tabs, tab title, tab rules, Multi-Account Containers, tab groups, browser productivity" />
-  <meta name="author" content="Naveenchandar" />
+      <meta property="og:title" content="Smart Tab Renamer for Firefox" />
+      <meta
+         property="og:description"
+         content="Rename Firefox tabs by hand or automatically with rules. Titles stay put even when a site tries to change them."
+      />
+      <meta property="og:type" content="website" />
 
-  <meta property="og:title" content="Smart Tab Renamer for Firefox" />
-  <meta property="og:description"
-    content="Rename Firefox tabs by hand or automatically with rules. Titles stay put even when a site tries to change them." />
-  <meta property="og:type" content="website" />
+      <link
+         rel="icon"
+         type="image/svg+xml"
+         href="data:image/svg+xml,%3Csvg%20width%3D%22512%22%20height%3D%22512%22%20viewBox%3D%220%200%20512%20512%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22b%22%20x1%3D%2280%22%20y1%3D%2280%22%20x2%3D%22430%22%20y2%3D%22430%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%234b38f3%22%2F%3E%3Cstop%20offset%3D%2245%25%22%20stop-color%3D%22%233b82f6%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%235fcdfc%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22d%22%20x1%3D%22250%22%20y1%3D%22220%22%20x2%3D%22430%22%20y2%3D%22350%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23fff%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23dbeafe%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22c%22%20x1%3D%22100%22%20y1%3D%22100%22%20x2%3D%22250%22%20y2%3D%22250%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.6%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23fff%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22e%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2306b6d4%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%232563eb%22%2F%3E%3C%2FradialGradient%3E%3Cfilter%20id%3D%22a%22%20x%3D%22-20%25%22%20y%3D%22-20%25%22%20width%3D%22140%25%22%20height%3D%22140%25%22%3E%3CfeDropShadow%20dx%3D%220%22%20dy%3D%2210%22%20stdDeviation%3D%2214%22%20flood-opacity%3D%22.18%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20filter%3D%22url(%23a)%22%3E%3Cpath%20d%3D%22M96%20128c0-18%2014-32%2032-32h88c14%200%2022%204%2032%2014l34%2034h102c18%200%2032%2014%2032%2032v176c0%2018-14%2032-32%2032H128c-18%200-32-14-32-32Z%22%20fill%3D%22url(%23b)%22%2F%3E%3Cpath%20d%3D%22M120%20120h100c12%200%2018%202%2025%2010l20%2020H120Z%22%20fill%3D%22url(%23c)%22%2F%3E%3C%2Fg%3E%3Cg%20filter%3D%22url(%23a)%22%3E%3Cpath%20d%3D%22M304%20232h100c14%200%2026%2012%2026%2026v66c0%2014-12%2026-26%2026H304l-54-59Z%22%20fill%3D%22url(%23d)%22%2F%3E%3Ccircle%20cx%3D%22386%22%20cy%3D%22291%22%20r%3D%2211%22%20fill%3D%22url(%23e)%22%2F%3E%3Ccircle%20cx%3D%22386%22%20cy%3D%22291%22%20r%3D%225%22%20fill%3D%22%2300ff80%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"
+      />
 
-  <link rel="icon" type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg%20width%3D%22512%22%20height%3D%22512%22%20viewBox%3D%220%200%20512%20512%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22b%22%20x1%3D%2280%22%20y1%3D%2280%22%20x2%3D%22430%22%20y2%3D%22430%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%234b38f3%22%2F%3E%3Cstop%20offset%3D%2245%25%22%20stop-color%3D%22%233b82f6%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%235fcdfc%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22d%22%20x1%3D%22250%22%20y1%3D%22220%22%20x2%3D%22430%22%20y2%3D%22350%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23fff%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23dbeafe%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22c%22%20x1%3D%22100%22%20y1%3D%22100%22%20x2%3D%22250%22%20y2%3D%22250%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.6%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23fff%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22e%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2306b6d4%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%232563eb%22%2F%3E%3C%2FradialGradient%3E%3Cfilter%20id%3D%22a%22%20x%3D%22-20%25%22%20y%3D%22-20%25%22%20width%3D%22140%25%22%20height%3D%22140%25%22%3E%3CfeDropShadow%20dx%3D%220%22%20dy%3D%2210%22%20stdDeviation%3D%2214%22%20flood-opacity%3D%22.18%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20filter%3D%22url(%23a)%22%3E%3Cpath%20d%3D%22M96%20128c0-18%2014-32%2032-32h88c14%200%2022%204%2032%2014l34%2034h102c18%200%2032%2014%2032%2032v176c0%2018-14%2032-32%2032H128c-18%200-32-14-32-32Z%22%20fill%3D%22url(%23b)%22%2F%3E%3Cpath%20d%3D%22M120%20120h100c12%200%2018%202%2025%2010l20%2020H120Z%22%20fill%3D%22url(%23c)%22%2F%3E%3C%2Fg%3E%3Cg%20filter%3D%22url(%23a)%22%3E%3Cpath%20d%3D%22M304%20232h100c14%200%2026%2012%2026%2026v66c0%2014-12%2026-26%2026H304l-54-59Z%22%20fill%3D%22url(%23d)%22%2F%3E%3Ccircle%20cx%3D%22386%22%20cy%3D%22291%22%20r%3D%2211%22%20fill%3D%22url(%23e)%22%2F%3E%3Ccircle%20cx%3D%22386%22%20cy%3D%22291%22%20r%3D%225%22%20fill%3D%22%2300ff80%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" />
-
-  <style>
-    /* Colors are chosen for WCAG contrast: text pairs are at least 7:1,
+      <style>
+         /* Colors are chosen for WCAG contrast: text pairs are at least 7:1,
          control borders and focus rings at least 3:1, in both themes. */
-    :root {
-      /* Light Theme Variables */
-      --bg-main: #f8fafc;
-      --bg-card: #ffffff;
-      --bg-card-subtle: #f5f8fb;
-      --border-color: #cbd5e1;
-      /* Decorative dividers only */
-      --border-strong: #64748b;
-      /* Edges of buttons and tables */
-      --text-main: #0f172a;
-      --text-muted: #3f4b5e;
-      --accent-primary: #075985;
-      --accent-from: #075985;
-      --accent-to: #1e40af;
-      --on-accent: #ffffff;
-      --accent-soft: #f0f9ff;
-      --focus-ring: #1d4ed8;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root {
-        /* Dark Theme Variables */
-        --bg-main: #0b1120;
-        --bg-card: #1a2436;
-        --bg-card-subtle: #131c2c;
-        --border-color: #334155;
-        --border-strong: #94a3b8;
-        --text-main: #f8fafc;
-        --text-muted: #cbd5e1;
-        --accent-primary: #7dd3fc;
-        --accent-from: #38bdf8;
-        --accent-to: #60a5fa;
-        --on-accent: #020617;
-        --accent-soft: #16283d;
-        --focus-ring: #7dd3fc;
-      }
-    }
-
-    /* Base Styles */
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      font-size: 100%;
-      scroll-padding-top: 1rem;
-    }
-
-    body {
-      background-color: var(--bg-main);
-      color: var(--text-main);
-      line-height: 1.6;
-      font-family:
-        -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
-        Arial, sans-serif;
-    }
-
-    .visually-hidden {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      margin: -1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-
-    /* Keyboard focus: one strong, consistent ring on every control */
-    :focus-visible {
-      outline: 3px solid var(--focus-ring);
-      outline-offset: 2px;
-      border-radius: 4px;
-    }
-
-    main:focus,
-    section:focus {
-      outline: none;
-    }
-
-    .skip-link {
-      position: absolute;
-      top: -5rem;
-      left: 1rem;
-      z-index: 10;
-      border: 2px solid var(--accent-primary);
-      border-radius: 0.5rem;
-      background: var(--bg-card);
-      padding: 0.5rem 0.875rem;
-      color: var(--accent-primary);
-      font-weight: 600;
-    }
-
-    .skip-link:focus {
-      top: 1rem;
-    }
-
-    /* Layout Container */
-    .container {
-      margin: 0 auto;
-      padding: 2rem 1.5rem;
-      max-width: 860px;
-    }
-
-    /* Header & Hero Section */
-    .hero {
-      padding: 0 0 2.5rem 0;
-      text-align: center;
-    }
-
-    .logo {
-      margin-bottom: 1rem;
-      width: 96px;
-      height: 96px;
-    }
-
-    h1 {
-      margin-bottom: 1rem;
-      font-weight: 800;
-      font-size: 2.5rem;
-      line-height: 1.2;
-      letter-spacing: -0.025em;
-    }
-
-    .subtitle {
-      margin: 0 auto 2rem auto;
-      max-width: 620px;
-      color: var(--text-muted);
-      font-size: 1.25rem;
-    }
-
-    /* Buttons */
-    .btn-group {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 1rem;
-    }
-
-    .btn {
-      display: inline-block;
-      border: 2px solid transparent;
-      border-radius: 0.5rem;
-      padding: 0.75rem 1.5rem;
-      font-weight: 600;
-      text-decoration: none;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg,
-          var(--accent-from) 0%,
-          var(--accent-to) 100%);
-      color: var(--on-accent);
-    }
-
-    .btn-primary:hover {
-      filter: brightness(1.12);
-    }
-
-    .btn-secondary {
-      border-color: var(--border-strong);
-      background-color: var(--bg-card);
-      color: var(--text-main);
-    }
-
-    .btn-secondary:hover {
-      background-color: var(--accent-soft);
-    }
-
-    .hero-note {
-      margin-top: 1rem;
-      color: var(--text-muted);
-      font-size: 0.9375rem;
-    }
-
-    /* Headings and text */
-    section {
-      margin-bottom: 2.5rem;
-    }
-
-    h2 {
-      margin-bottom: 1rem;
-      border-bottom: 2px solid var(--border-color);
-      padding-bottom: 0.5rem;
-      font-weight: 700;
-      font-size: 1.75rem;
-      line-height: 1.25;
-    }
-
-    h3 {
-      margin: 1.5rem 0 0.5rem;
-      font-size: 1.25rem;
-      line-height: 1.3;
-    }
-
-    p {
-      margin-bottom: 1rem;
-    }
-
-    a {
-      color: var(--accent-primary);
-      text-decoration: underline;
-      text-underline-offset: 0.15em;
-    }
-
-    a:hover {
-      text-decoration-thickness: 2px;
-    }
-
-    /* Lists */
-    ul,
-    ol {
-      margin-bottom: 1.5rem;
-      padding-left: 1.5rem;
-    }
-
-    li {
-      margin-bottom: 0.5rem;
-    }
-
-    li>ul,
-    li>ol {
-      margin-top: 0.5rem;
-      margin-bottom: 0.5rem;
-    }
-
-    /* Inline Code and Keys */
-    code,
-    kbd {
-      border-radius: 0.25rem;
-      background-color: var(--bg-card-subtle);
-      padding: 0.15rem 0.4rem;
-      color: var(--text-main);
-      font-size: 0.9em;
-      font-family:
-        ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      overflow-wrap: anywhere;
-    }
-
-    code {
-      border: 1px solid var(--border-color);
-    }
-
-    kbd {
-      border: 1px solid var(--border-strong);
-      border-bottom-width: 2px;
-    }
-
-    /* Cards / Highlights */
-    .card {
-      margin-bottom: 1rem;
-      border: 1px solid var(--border-color);
-      border-radius: 0.75rem;
-      background-color: var(--bg-card);
-      padding: 1.5rem;
-    }
-
-    .card> :last-child {
-      margin-bottom: 0;
-    }
-
-    /* Worked examples and shortcuts */
-    .example {
-      margin-bottom: 1.5rem;
-      border: 1px solid var(--border-color);
-      border-left: 4px solid var(--accent-primary);
-      border-radius: 0.5rem;
-      background-color: var(--bg-card);
-      padding: 0.875rem 1rem;
-    }
-
-    .example> :last-child {
-      margin-bottom: 0;
-    }
-
-    .example-title {
-      margin-bottom: 0.25rem;
-      color: var(--text-muted);
-      font-weight: 700;
-      font-size: 0.9375rem;
-    }
-
-    /* Tables scroll sideways on their own in a narrow window */
-    .table-wrap {
-      margin-bottom: 1.5rem;
-      border: 1px solid var(--border-color);
-      border-radius: 0.75rem;
-      background-color: var(--bg-card);
-      overflow-x: auto;
-    }
-
-    table {
-      border-collapse: collapse;
-      width: 100%;
-      min-width: 34rem;
-      text-align: left;
-    }
-
-    caption {
-      padding: 0.75rem 1rem;
-      color: var(--text-muted);
-      font-weight: 600;
-      font-size: 0.9375rem;
-      text-align: left;
-    }
-
-    th,
-    td {
-      border-top: 1px solid var(--border-color);
-      padding: 0.75rem 1rem;
-      vertical-align: top;
-    }
-
-    /* Keep a placeholder such as %hostname% on one line */
-    th code {
-      white-space: nowrap;
-    }
-
-    thead th {
-      border-bottom: 2px solid var(--border-strong);
-      background-color: var(--bg-card-subtle);
-      font-size: 0.9375rem;
-    }
-
-    /* Screenshots */
-    .shot {
-      margin: 0 0 1.5rem;
-    }
-
-    .shot img {
-      display: block;
-      border: 1px solid var(--border-strong);
-      border-radius: 0.5rem;
-      max-width: 100%;
-      height: auto;
-    }
-
-    .shot figcaption {
-      margin-top: 0.5rem;
-      color: var(--text-muted);
-      font-size: 0.9375rem;
-    }
-
-    li>.shot {
-      margin-top: 0.75rem;
-      margin-bottom: 0.75rem;
-    }
-
-    /* About list */
-    dl {
-      display: grid;
-      grid-template-columns: max-content 1fr;
-      gap: 0.5rem 1.5rem;
-      margin-bottom: 1.5rem;
-    }
-
-    dt {
-      font-weight: 700;
-    }
-
-    /* Footer */
-    footer {
-      margin-top: 3rem;
-      border-top: 1px solid var(--border-color);
-      padding: 2rem 0 0;
-      color: var(--text-muted);
-      text-align: center;
-    }
-
-    footer h2 {
-      border: none;
-      padding: 0;
-      font-size: 1.25rem;
-    }
-
-    .support-links {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 0.75rem;
-      margin: 0 0 1.5rem;
-      padding: 0;
-      list-style: none;
-    }
-
-    .support-links li {
-      margin: 0;
-    }
-
-    .support-links .btn {
-      padding: 0.5rem 1rem;
-    }
-
-    /* Mobile Responsiveness */
-    @media (max-width: 600px) {
-      h1 {
-        font-size: 2rem;
-      }
-
-      h2 {
-        font-size: 1.5rem;
-      }
-
-      .subtitle {
-        font-size: 1.1rem;
-      }
-
-      .btn-group {
-        flex-direction: column;
-      }
-
-      .btn-group .btn {
-        width: 100%;
-        text-align: center;
-      }
-
-      dl {
-        grid-template-columns: 1fr;
-        gap: 0.125rem;
-      }
-
-      dd {
-        margin-bottom: 0.75rem;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      * {
-        transition: none !important;
-        scroll-behavior: auto !important;
-      }
-    }
-
-    /* Windows High Contrast and other forced-color modes */
-    @media (forced-colors: active) {
-      .btn {
-        border: 2px solid ButtonText;
-      }
-    }
-  </style>
-</head>
-
-<body>
-  <a class="skip-link" href="#main">Skip to main content</a>
-
-  <div class="container">
-    <!-- Hero Section -->
-    <header class="hero">
-      <svg class="logo" aria-hidden="true" focusable="false" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="b" x1="80" y1="80" x2="430" y2="430" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#4b38f3" />
-            <stop offset="45%" stop-color="#3b82f6" />
-            <stop offset="100%" stop-color="#5fcdfc" />
-          </linearGradient>
-          <linearGradient id="d" x1="250" y1="220" x2="430" y2="350" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#fff" />
-            <stop offset="100%" stop-color="#dbeafe" />
-          </linearGradient>
-          <linearGradient id="c" x1="100" y1="100" x2="250" y2="250">
-            <stop offset="0%" stop-color="#fff" stop-opacity=".6" />
-            <stop offset="100%" stop-color="#fff" />
-          </linearGradient>
-          <radialGradient id="e">
-            <stop offset="0%" stop-color="#06b6d4" />
-            <stop offset="100%" stop-color="#2563eb" />
-          </radialGradient>
-          <filter id="a" x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="0" dy="10" stdDeviation="14" flood-opacity=".18" />
-          </filter>
-        </defs>
-        <g filter="url(#a)">
-          <path
-            d="M96 128c0-18 14-32 32-32h88c14 0 22 4 32 14l34 34h102c18 0 32 14 32 32v176c0 18-14 32-32 32H128c-18 0-32-14-32-32Z"
-            fill="url(#b)" />
-          <path d="M120 120h100c12 0 18 2 25 10l20 20H120Z" fill="url(#c)" />
-        </g>
-        <g filter="url(#a)">
-          <path d="M304 232h100c14 0 26 12 26 26v66c0 14-12 26-26 26H304l-54-59Z" fill="url(#d)" />
-          <circle cx="386" cy="291" r="11" fill="url(#e)" />
-          <circle cx="386" cy="291" r="5" fill="#00ff80" />
-        </g>
-      </svg>
-      <h1>Smart Tab Renamer</h1>
-      <p class="subtitle">
-        Firefox extension to rename tabs by hand or automatically with rules.
-        Titles stay put, even when a site tries to change them.
-      </p>
-      <div class="btn-group">
-        <a href="https://github.com/navchandar/smart-tab-renamer/releases/latest" class="btn btn-primary">Download the
-          latest release</a>
-        <a href="https://github.com/navchandar/smart-tab-renamer/" class="btn btn-secondary">View on GitHub</a>
+         :root {
+            /* Light Theme Variables */
+            --bg-main: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-card-subtle: #f5f8fb;
+            --border-color: #cbd5e1;
+            /* Decorative dividers only */
+            --border-strong: #64748b;
+            /* Edges of buttons and tables */
+            --text-main: #0f172a;
+            --text-muted: #3f4b5e;
+            --accent-primary: #075985;
+            --accent-from: #075985;
+            --accent-to: #1e40af;
+            --on-accent: #ffffff;
+            --accent-soft: #f0f9ff;
+            --focus-ring: #1d4ed8;
+         }
+
+         @media (prefers-color-scheme: dark) {
+            :root {
+               /* Dark Theme Variables */
+               --bg-main: #0b1120;
+               --bg-card: #1a2436;
+               --bg-card-subtle: #131c2c;
+               --border-color: #334155;
+               --border-strong: #94a3b8;
+               --text-main: #f8fafc;
+               --text-muted: #cbd5e1;
+               --accent-primary: #7dd3fc;
+               --accent-from: #38bdf8;
+               --accent-to: #60a5fa;
+               --on-accent: #020617;
+               --accent-soft: #16283d;
+               --focus-ring: #7dd3fc;
+            }
+         }
+
+         /* Base Styles */
+         * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+         }
+
+         html {
+            font-size: 100%;
+            scroll-padding-top: 1rem;
+         }
+
+         body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+               Helvetica, Arial, sans-serif;
+         }
+
+         .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            margin: -1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+         }
+
+         /* Keyboard focus: one strong, consistent ring on every control */
+         :focus-visible {
+            outline: 3px solid var(--focus-ring);
+            outline-offset: 2px;
+            border-radius: 4px;
+         }
+
+         main:focus,
+         section:focus {
+            outline: none;
+         }
+
+         .skip-link {
+            position: absolute;
+            top: -5rem;
+            left: 1rem;
+            z-index: 10;
+            border: 2px solid var(--accent-primary);
+            border-radius: 0.5rem;
+            background: var(--bg-card);
+            padding: 0.5rem 0.875rem;
+            color: var(--accent-primary);
+            font-weight: 600;
+         }
+
+         .skip-link:focus {
+            top: 1rem;
+         }
+
+         /* Layout Container */
+         .container {
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+            max-width: 860px;
+         }
+
+         /* Header & Hero Section */
+         .hero {
+            padding: 0 0 2.5rem 0;
+            text-align: center;
+         }
+
+         .logo {
+            margin-bottom: 1rem;
+            width: 96px;
+            height: 96px;
+         }
+
+         h1 {
+            margin-bottom: 1rem;
+            font-weight: 800;
+            font-size: 2.5rem;
+            line-height: 1.2;
+            letter-spacing: -0.025em;
+         }
+
+         .subtitle {
+            margin: 0 auto 2rem auto;
+            max-width: 620px;
+            color: var(--text-muted);
+            font-size: 1.25rem;
+         }
+
+         /* Buttons */
+         .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+         }
+
+         .btn {
+            display: inline-block;
+            border: 2px solid transparent;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            text-decoration: none;
+         }
+
+         .btn-primary {
+            background: linear-gradient(
+               135deg,
+               var(--accent-from) 0%,
+               var(--accent-to) 100%
+            );
+            color: var(--on-accent);
+         }
+
+         .btn-primary:hover {
+            filter: brightness(1.12);
+         }
+
+         .btn-secondary {
+            border-color: var(--border-strong);
+            background-color: var(--bg-card);
+            color: var(--text-main);
+         }
+
+         .btn-secondary:hover {
+            background-color: var(--accent-soft);
+         }
+
+         .hero-note {
+            margin-top: 1rem;
+            color: var(--text-muted);
+            font-size: 0.9375rem;
+         }
+
+         /* Headings and text */
+         section {
+            margin-bottom: 2.5rem;
+         }
+
+         h2 {
+            margin-bottom: 1rem;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 0.5rem;
+            font-weight: 700;
+            font-size: 1.75rem;
+            line-height: 1.25;
+         }
+
+         h3 {
+            margin: 1.5rem 0 0.5rem;
+            font-size: 1.25rem;
+            line-height: 1.3;
+         }
+
+         p {
+            margin-bottom: 1rem;
+         }
+
+         a {
+            color: var(--accent-primary);
+            text-decoration: underline;
+            text-underline-offset: 0.15em;
+         }
+
+         a:hover {
+            text-decoration-thickness: 2px;
+         }
+
+         /* Lists */
+         ul,
+         ol {
+            margin-bottom: 1.5rem;
+            padding-left: 1.5rem;
+         }
+
+         li {
+            margin-bottom: 0.5rem;
+         }
+
+         li > ul,
+         li > ol {
+            margin-top: 0.5rem;
+            margin-bottom: 0.5rem;
+         }
+
+         /* Inline Code and Keys */
+         code,
+         kbd {
+            border-radius: 0.25rem;
+            background-color: var(--bg-card-subtle);
+            padding: 0.15rem 0.4rem;
+            color: var(--text-main);
+            font-size: 0.9em;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+               monospace;
+            overflow-wrap: anywhere;
+         }
+
+         code {
+            border: 1px solid var(--border-color);
+         }
+
+         kbd {
+            border: 1px solid var(--border-strong);
+            border-bottom-width: 2px;
+         }
+
+         /* Cards / Highlights */
+         .card {
+            margin-bottom: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            background-color: var(--bg-card);
+            padding: 1.5rem;
+         }
+
+         .card > :last-child {
+            margin-bottom: 0;
+         }
+
+         /* Worked examples and shortcuts */
+         .example {
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--accent-primary);
+            border-radius: 0.5rem;
+            background-color: var(--bg-card);
+            padding: 0.875rem 1rem;
+         }
+
+         .example > :last-child {
+            margin-bottom: 0;
+         }
+
+         .example-title {
+            margin-bottom: 0.25rem;
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 0.9375rem;
+         }
+
+         /* Tables scroll sideways on their own in a narrow window */
+         .table-wrap {
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            background-color: var(--bg-card);
+            overflow-x: auto;
+         }
+
+         table {
+            border-collapse: collapse;
+            width: 100%;
+            min-width: 34rem;
+            text-align: left;
+         }
+
+         caption {
+            padding: 0.75rem 1rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.9375rem;
+            text-align: left;
+         }
+
+         th,
+         td {
+            border-top: 1px solid var(--border-color);
+            padding: 0.75rem 1rem;
+            vertical-align: top;
+         }
+
+         /* Keep a placeholder such as %hostname% on one line */
+         th code {
+            white-space: nowrap;
+         }
+
+         thead th {
+            border-bottom: 2px solid var(--border-strong);
+            background-color: var(--bg-card-subtle);
+            font-size: 0.9375rem;
+         }
+
+         /* Screenshots */
+         .shot {
+            margin: 0 0 1.5rem;
+         }
+
+         .shot img {
+            display: block;
+            border: 1px solid var(--border-strong);
+            border-radius: 0.5rem;
+            max-width: 100%;
+            height: auto;
+         }
+
+         .shot figcaption {
+            margin-top: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.9375rem;
+         }
+
+         li > .shot {
+            margin-top: 0.75rem;
+            margin-bottom: 0.75rem;
+         }
+
+         /* About list */
+         dl {
+            display: grid;
+            grid-template-columns: max-content 1fr;
+            gap: 0.5rem 1.5rem;
+            margin-bottom: 1.5rem;
+         }
+
+         dt {
+            font-weight: 700;
+         }
+
+         /* Footer */
+         footer {
+            margin-top: 3rem;
+            border-top: 1px solid var(--border-color);
+            padding: 2rem 0 0;
+            color: var(--text-muted);
+            text-align: center;
+         }
+
+         footer h2 {
+            border: none;
+            padding: 0;
+            font-size: 1.25rem;
+         }
+
+         .support-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.75rem;
+            margin: 0 0 1.5rem;
+            padding: 0;
+            list-style: none;
+         }
+
+         .support-links li {
+            margin: 0;
+         }
+
+         .support-links .btn {
+            padding: 0.5rem 1rem;
+         }
+
+         /* Mobile Responsiveness */
+         @media (max-width: 600px) {
+            h1 {
+               font-size: 2rem;
+            }
+
+            h2 {
+               font-size: 1.5rem;
+            }
+
+            .subtitle {
+               font-size: 1.1rem;
+            }
+
+            .btn-group {
+               flex-direction: column;
+            }
+
+            .btn-group .btn {
+               width: 100%;
+               text-align: center;
+            }
+
+            dl {
+               grid-template-columns: 1fr;
+               gap: 0.125rem;
+            }
+
+            dd {
+               margin-bottom: 0.75rem;
+            }
+         }
+
+         @media (prefers-reduced-motion: reduce) {
+            * {
+               transition: none !important;
+               scroll-behavior: auto !important;
+            }
+         }
+
+         /* Windows High Contrast and other forced-color modes */
+         @media (forced-colors: active) {
+            .btn {
+               border: 2px solid ButtonText;
+            }
+         }
+      </style>
+   </head>
+
+   <body>
+      <a class="skip-link" href="#main">Skip to main content</a>
+
+      <div class="container">
+         <!-- Hero Section -->
+         <header class="hero">
+            <svg
+               class="logo"
+               aria-hidden="true"
+               focusable="false"
+               viewBox="0 0 512 512"
+               xmlns="http://www.w3.org/2000/svg"
+            >
+               <defs>
+                  <linearGradient
+                     id="b"
+                     x1="80"
+                     y1="80"
+                     x2="430"
+                     y2="430"
+                     gradientUnits="userSpaceOnUse"
+                  >
+                     <stop offset="0%" stop-color="#4b38f3" />
+                     <stop offset="45%" stop-color="#3b82f6" />
+                     <stop offset="100%" stop-color="#5fcdfc" />
+                  </linearGradient>
+                  <linearGradient
+                     id="d"
+                     x1="250"
+                     y1="220"
+                     x2="430"
+                     y2="350"
+                     gradientUnits="userSpaceOnUse"
+                  >
+                     <stop offset="0%" stop-color="#fff" />
+                     <stop offset="100%" stop-color="#dbeafe" />
+                  </linearGradient>
+                  <linearGradient id="c" x1="100" y1="100" x2="250" y2="250">
+                     <stop offset="0%" stop-color="#fff" stop-opacity=".6" />
+                     <stop offset="100%" stop-color="#fff" />
+                  </linearGradient>
+                  <radialGradient id="e">
+                     <stop offset="0%" stop-color="#06b6d4" />
+                     <stop offset="100%" stop-color="#2563eb" />
+                  </radialGradient>
+                  <filter id="a" x="-20%" y="-20%" width="140%" height="140%">
+                     <feDropShadow
+                        dx="0"
+                        dy="10"
+                        stdDeviation="14"
+                        flood-opacity=".18"
+                     />
+                  </filter>
+               </defs>
+               <g filter="url(#a)">
+                  <path
+                     d="M96 128c0-18 14-32 32-32h88c14 0 22 4 32 14l34 34h102c18 0 32 14 32 32v176c0 18-14 32-32 32H128c-18 0-32-14-32-32Z"
+                     fill="url(#b)"
+                  />
+                  <path
+                     d="M120 120h100c12 0 18 2 25 10l20 20H120Z"
+                     fill="url(#c)"
+                  />
+               </g>
+               <g filter="url(#a)">
+                  <path
+                     d="M304 232h100c14 0 26 12 26 26v66c0 14-12 26-26 26H304l-54-59Z"
+                     fill="url(#d)"
+                  />
+                  <circle cx="386" cy="291" r="11" fill="url(#e)" />
+                  <circle cx="386" cy="291" r="5" fill="#00ff80" />
+               </g>
+            </svg>
+            <h1>Smart Tab Renamer</h1>
+            <p class="subtitle">
+               Firefox extension to rename tabs by hand or automatically with
+               rules. Titles stay put, even when a site tries to change them.
+            </p>
+            <div class="btn-group">
+               <a
+                  href="https://addons.mozilla.org/en-US/firefox/addon/smart-tab-rename/"
+                  class="btn btn-primary"
+                  target="_blank"
+                  >Add to Firefox</a
+               >
+               <a
+                  href="https://github.com/navchandar/smart-tab-renamer/"
+                  class="btn btn-secondary"
+                  target="_blank"
+                  >View on GitHub</a
+               >
+            </div>
+         </header>
+
+         <main id="main" tabindex="-1">
+            <!-- Overview Section -->
+            <section id="overview" aria-labelledby="overviewHeading">
+               <h2 id="overviewHeading">Overview</h2>
+               <p>
+                  Many websites give their tabs long or changing titles: unread
+                  counts, notifications, or the same name on every page. That
+                  makes tabs hard to tell apart.
+                  <strong>Smart Tab Renamer</strong> lets you decide what each
+                  tab is called.
+               </p>
+               <p>
+                  There are two ways to use it, and most people only need these:
+               </p>
+               <ul>
+                  <li>
+                     <strong>Rename one tab by hand.</strong> Right-click it,
+                     type a name, done.
+                  </li>
+                  <li>
+                     <strong>Write a rule.</strong> Name a website once and
+                     every tab from it is renamed for you.
+                  </li>
+               </ul>
+               <p>
+                  The name you choose is kept when the page reloads and when the
+                  site tries to change it back. Everything else on this page is
+                  optional and can be learned one step at a time.
+               </p>
+            </section>
+
+            <!-- Install Section -->
+            <section id="install" aria-labelledby="installHeading">
+               <h2 id="installHeading">Install</h2>
+               <p>Smart Tab Renamer needs Firefox v142 or later.</p>
+               <ol>
+                  <li>
+                     Open the
+                     <a
+                        target="_blank"
+                        href="https://addons.mozilla.org/en-US/firefox/addon/smart-tab-rename/"
+                        >Mozilla Add-on page</a
+                     >.
+                  </li>
+                  <li>Click on Add to Firefox button</li>
+                  <li>Confirm when Firefox asks to add the extension.</li>
+               </ol>
+
+               <h3>Try it without installing</h3>
+               <ol>
+                  <li>
+                     Download or clone the
+                     <a
+                        target="_blank"
+                        href="https://github.com/navchandar/smart-tab-renamer/"
+                        >source code</a
+                     >.
+                  </li>
+                  <li>
+                     In Firefox, open
+                     <code>about:debugging#/runtime/this-firefox</code>.
+                  </li>
+                  <li>
+                     Choose <strong>Load Temporary Add-on…</strong> and select
+                     the file <code>manifest.json</code>.
+                  </li>
+               </ol>
+               <p>
+                  An add-on loaded this way is removed when Firefox is closed.
+               </p>
+            </section>
+
+            <!-- ============================ BASICS ============================ -->
+            <section id="basics" aria-labelledby="basicsHeading">
+               <h2 id="basicsHeading">Basic Usage</h2>
+
+               <h3 id="rename-one-tab">Rename one tab</h3>
+               <ol>
+                  <li>
+                     Right-click the tab, or anywhere on the page, and choose
+                     <strong>Rename Tab…</strong>. You can also click the Smart
+                     Tab Renamer button in the toolbar.
+                  </li>
+                  <li>
+                     Type the name and choose <strong>Apply</strong>, or press
+                     <kbd>Enter</kbd>.
+                  </li>
+               </ol>
+               <figure class="shot">
+                  <img
+                     src="images/popup.png"
+                     alt="The Rename Tab popup. A Tab name field holds the text Sprint board. Below it is the page address, which cannot be changed, followed by a note that the address has parts after a question mark or hash sign, so the name applies only while the whole address stays the same. The buttons are Remove name and Apply."
+                     width="340"
+                     height="452"
+                     loading="lazy"
+                     decoding="async"
+                  />
+                  <figcaption>
+                     The rename popup. The note appears when the address has
+                     parts after ? or #.
+                  </figcaption>
+               </figure>
+               <p>
+                  The name belongs to that exact page address and is used every
+                  time you open the page. To go back to the page's own title,
+                  right-click the tab and choose
+                  <strong>Clear Custom Name</strong>.
+               </p>
+               <p>
+                  “Exact” includes anything after <code>?</code> or
+                  <code>#</code>
+                  in the address. When the address has such parts, the popup
+                  says so, because the name stops applying if they change. See
+                  <a href="#exact-addresses">exact addresses</a> for what to do
+                  instead.
+               </p>
+
+               <h3 id="first-rule">Rename every tab from a website</h3>
+               <p>
+                  A rule does the renaming for you. First open the settings
+                  page: click the toolbar button and choose
+                  <strong>Open all rules and settings</strong>. (You can also go
+                  to <code>about:addons</code>, choose Smart Tab Renamer, then
+                  <strong>Preferences</strong>.)
+               </p>
+               <ol>
+                  <li>
+                     In <strong>Website</strong>, type the site, for example
+                     <code>github.com</code>.
+                  </li>
+                  <li>
+                     In <strong>Tab title</strong>, type the title you want, for
+                     example <code>GitHub</code>.
+                  </li>
+                  <li>Choose <strong>Add rule</strong>.</li>
+               </ol>
+               <figure class="shot">
+                  <img
+                     src="images/first-rule.png"
+                     alt="The Add a rule form on the settings page. The Website field holds github.com and the Tab title field holds GitHub. A closed More options section and an Add rule button are below."
+                     width="923"
+                     height="373"
+                     loading="lazy"
+                     decoding="async"
+                  />
+                  <figcaption>
+                     A first rule: the website, the title you want, then Add
+                     rule.
+                  </figcaption>
+               </figure>
+               <p>
+                  Every tab from that website now shows your title, including
+                  tabs that are already open. The rule appears under
+                  <strong>Your rules</strong> section.
+               </p>
+               <div class="example">
+                  <p class="example-title">Shortcut</p>
+                  <p>
+                     To make a rule for the page you are on, right-click the tab
+                     and choose <strong>Copy Rule From Current Tab…</strong>.
+                     The settings page opens with the website and title already
+                     filled in.
+                  </p>
+               </div>
+            </section>
+
+            <!-- ======================== GOING FURTHER ======================== -->
+            <section id="going-further" aria-labelledby="furtherHeading">
+               <h2 id="furtherHeading">Advanced Settings</h2>
+               <p>
+                  Each step adds one idea, and you can stop after any of them.
+                  Steps 1 to 8 go from simplest to most advanced.
+               </p>
+
+               <!-- Step 1 -->
+               <h3 id="step-placeholders">
+                  Step 1: Build a title from parts of the page
+               </h3>
+               <p>
+                  A fixed title such as “GitHub” makes every tab from the site
+                  look the same. A placeholder keeps part of the page in the
+                  title, so tabs stay different.
+               </p>
+               <ol>
+                  <li>Click in the <strong>Tab title</strong> field.</li>
+                  <li>
+                     Choose one of the buttons under it, such as
+                     <strong>Page title</strong>. The placeholder is added where
+                     the cursor is.
+                  </li>
+               </ol>
+               <figure class="shot">
+                  <img
+                     src="images/placeholders.png"
+                     alt="The Tab title field holding GH: %title%. Under it, four buttons labelled Page title, Website name, Page path and Container name."
+                     width="445"
+                     height="175"
+                     loading="lazy"
+                     decoding="async"
+                  />
+                  <figcaption>
+                     The buttons under Tab title insert a placeholder for you.
+                  </figcaption>
+               </figure>
+               <div
+                  class="table-wrap"
+                  role="region"
+                  aria-labelledby="placeholdersCaption"
+                  tabindex="0"
+               >
+                  <table>
+                     <caption id="placeholdersCaption">
+                        Placeholders you can use in a tab title
+                     </caption>
+                     <thead>
+                        <tr>
+                           <th scope="col">Placeholder</th>
+                           <th scope="col">Button</th>
+                           <th scope="col">Replaced with</th>
+                           <th scope="col">Example</th>
+                        </tr>
+                     </thead>
+                     <tbody>
+                        <tr>
+                           <th scope="row"><code>%title%</code></th>
+                           <td>Page title</td>
+                           <td>The page's own title</td>
+                           <td>Pull requests</td>
+                        </tr>
+                        <tr>
+                           <th scope="row"><code>%hostname%</code></th>
+                           <td>Website name</td>
+                           <td>The website's address</td>
+                           <td>github.com</td>
+                        </tr>
+                        <tr>
+                           <th scope="row"><code>%path%</code></th>
+                           <td>Page path</td>
+                           <td>The part of the address after the website</td>
+                           <td>/mozilla/web-ext</td>
+                        </tr>
+                        <tr>
+                           <th scope="row"><code>%container%</code></th>
+                           <td>Container name</td>
+                           <td>The tab's container, or “Default”</td>
+                           <td>Work</td>
+                        </tr>
+                        <tr>
+                           <th scope="row"><code>%url%</code></th>
+                           <td>(type it)</td>
+                           <td>The full page address</td>
+                           <td>https://github.com/mozilla/web-ext</td>
+                        </tr>
+                     </tbody>
+                  </table>
+               </div>
+               <div class="example">
+                  <p class="example-title">Example</p>
+                  <p>
+                     The title <code>GH: %title%</code> turns a page titled
+                     “Pull requests” into “GH: Pull requests”, and a page titled
+                     “Issues” into “GH: Issues”.
+                  </p>
+               </div>
+
+               <!-- Step 2 -->
+               <h3 id="step-match">Step 2: Choose exactly which pages match</h3>
+               <p>
+                  A new rule matches a whole website. To match more or fewer
+                  pages, open <strong>More options</strong> in the rule form and
+                  change <strong>Match</strong>. The first field's label and
+                  example change to show what to type.
+               </p>
+               <figure class="shot">
+                  <img
+                     src="images/match-options.png"
+                     alt="The rule form with More options open. Match is set to Pages whose address starts with, so the first field is now labelled Address starts with and holds https://github.com/mozilla/. Container is Any Container and Priority is 20."
+                     width="893"
+                     height="365"
+                     loading="lazy"
+                     decoding="async"
+                  />
+                  <figcaption>
+                     More options open, with Match set to an address prefix.
+                     Container and Priority are next to it.
+                  </figcaption>
+               </figure>
+               <div
+                  class="table-wrap"
+                  role="region"
+                  aria-labelledby="matchCaption"
+                  tabindex="0"
+               >
+                  <table>
+                     <caption id="matchCaption">
+                        Ways a rule can match, from widest to narrowest
+                     </caption>
+                     <thead>
+                        <tr>
+                           <th scope="col">Match</th>
+                           <th scope="col">Which pages</th>
+                           <th scope="col">What to type</th>
+                        </tr>
+                     </thead>
+                     <tbody>
+                        <tr>
+                           <th scope="row">A website and all its subdomains</th>
+                           <td>
+                              The site and every address in front of it, such as
+                              <code>jira.company.com</code>
+                           </td>
+                           <td><code>*.company.com</code></td>
+                        </tr>
+                        <tr>
+                           <th scope="row">A website</th>
+                           <td>
+                              Every page on that one site, with or without
+                              <code>www.</code>
+                           </td>
+                           <td><code>github.com</code></td>
+                        </tr>
+                        <tr>
+                           <th scope="row">Pages whose address starts with…</th>
+                           <td>One section of a site</td>
+                           <td><code>https://github.com/mozilla/</code></td>
+                        </tr>
+                        <tr>
+                           <th scope="row">One exact page</th>
+                           <td>Only that address</td>
+                           <td>
+                              <code>https://mail.google.com/mail/u/0/</code>
+                           </td>
+                        </tr>
+                        <tr>
+                           <th scope="row">A regular expression</th>
+                           <td>
+                              Any address the expression matches. See
+                              <a href="#step-regex">step 8</a>.
+                           </td>
+                           <td><code>^https://.*\.example\.com/</code></td>
+                        </tr>
+                     </tbody>
+                  </table>
+               </div>
+               <p>
+                  For the last three, type the full address, starting with
+                  <code>https://</code>.
+               </p>
+               <p>
+                  Addresses often carry URL parameters after <code>?</code> or
+                  <code>#</code>, and those parts change as you move around a
+                  site. When the address you type has them, a note appears under
+                  the field and says what the rule will and will not match:
+               </p>
+               <ul>
+                  <li>
+                     <strong>One exact page</strong> matches only while the
+                     whole address, including those parts, stays the same.
+                  </li>
+                  <li>
+                     <strong>Pages whose address starts with…</strong> works
+                     best with those parts left out, so that every page under
+                     the address matches.
+                  </li>
+                  <li>
+                     <strong>A website</strong> uses only the site. If you paste
+                     a whole address, the note shows which site will be used.
+                  </li>
+               </ul>
+               <figure class="shot">
+                  <img
+                     src="images/address-hint.png"
+                     alt="The Exact page address field holding a Google Sheets address that has parts after a question mark and a hash sign. A note under the field says the rule applies only while the whole address stays the same, and suggests the match type Pages whose address starts with."
+                     width="445"
+                     height="235"
+                     loading="lazy"
+                     decoding="async"
+                  />
+                  <figcaption>
+                     The note that appears when an exact address has parts after
+                     ? or #.
+                  </figcaption>
+               </figure>
+
+               <!-- Step 3 -->
+               <h3 id="step-test">Step 3: Test a rule before you save it</h3>
+               <ol>
+                  <li>
+                     Fill in the rule, then open
+                     <strong>More options</strong> and find
+                     <strong>Try the rule</strong>.
+                  </li>
+                  <li>
+                     In <strong>Sample page address</strong>, paste the address
+                     of a real page.
+                  </li>
+                  <li>
+                     In <strong>Sample page title</strong>, type that page's
+                     title.
+                  </li>
+               </ol>
+               <p>
+                  <strong>Resulting tab title</strong> shows what the tab would
+                  be called. It updates as you type, so you can adjust the title
+                  until it reads the way you want.
+               </p>
+               <figure class="shot">
+                  <img
+                     src="images/try-rule.png"
+                     alt="The Try the rule section. The sample page address is https://github.com/mozilla/web-ext and the sample page title is web-ext: a command line tool. The resulting tab title reads Mozilla: web-ext: a command line tool."
+                     width="885"
+                     height="179"
+                     loading="lazy"
+                     decoding="async"
+                  />
+                  <figcaption>
+                     Try the rule shows the title a real page would get.
+                  </figcaption>
+               </figure>
+
+               <!-- Step 4 -->
+               <h3 id="step-priority">Step 4: Decide which rule wins</h3>
+               <p>
+                  Two rules can match the same tab. Each rule has a
+                  <strong>Priority</strong> number, and the rule with the
+                  <em>lowest</em> number wins.
+               </p>
+               <p>
+                  The number is set for you from the match type, so that a
+                  narrower rule beats a wider one: one exact page is 10, an
+                  address prefix is 20, a website is 30, a website and its
+                  subdomains is 40, and a regular expression is 50. You can type
+                  a different number under
+                  <strong>More options</strong>.
+               </p>
+               <div class="example">
+                  <p class="example-title">Example</p>
+                  <p>
+                     You have a rule for the website
+                     <code>github.com</code> with the title <code>GitHub</code>,
+                     and a rule for addresses starting with
+                     <code>https://github.com/mozilla/</code> with the title
+                     <code>Mozilla: %title%</code>. Pages under
+                     <code>/mozilla/</code> match both. The second rule wins,
+                     because its priority (20) is lower than the first rule's
+                     (30).
+                  </p>
+               </div>
+               <p>
+                  When two matching rules have the same priority, the one higher
+                  in the list wins. Use the <strong>↑</strong> and
+                  <strong>↓</strong> buttons to change the order.
+               </p>
+
+               <!-- Step 5 -->
+               <h3 id="step-containers">
+                  Step 5: Give one site different names per container
+               </h3>
+               <p>
+                  If you use Firefox containers, a rule can apply to one
+                  container only. This is how you tell apart two accounts on the
+                  same website.
+               </p>
+               <ol>
+                  <li>Add a rule for the website as usual.</li>
+                  <li>
+                     Open <strong>More options</strong> and choose a
+                     <strong>Container</strong>.
+                  </li>
+                  <li>
+                     Add a second rule for the same website and another
+                     container.
+                  </li>
+               </ol>
+               <div class="example">
+                  <p class="example-title">Example</p>
+                  <p>
+                     Two rules for <code>mail.google.com</code>: one for the
+                     container “Work” with the title <code>Work Mail</code>, and
+                     one for “Personal” with the title
+                     <code>Personal Mail</code>. Or use a single rule for any
+                     container with the title <code>%container% Mail</code>.
+                  </p>
+               </div>
+
+               <!-- Step 6 -->
+               <h3 id="step-groups">Step 6: Sort tabs into tab groups</h3>
+               <p>
+                  A rule can also move its tabs into a Firefox tab group. This
+                  is off until you turn it on.
+               </p>
+               <ol>
+                  <li>
+                     On the settings page, under <strong>Preferences</strong>,
+                     turn on
+                     <strong>Move matching tabs into tab groups</strong>.
+                  </li>
+                  <li>
+                     Add or edit a rule, open <strong>More options</strong>, and
+                     type a <strong>Group name</strong>. Groups that are open
+                     now are suggested as you type.
+                  </li>
+                  <li>
+                     Pick a <strong>Group color</strong> and save the rule.
+                  </li>
+               </ol>
+               <figure class="shot">
+                  <img
+                     src="images/pref-tab-groups.png"
+                     alt="The preference Move matching tabs into tab groups, with its switch turned on."
+                     width="923"
+                     height="91"
+                     loading="lazy"
+                     decoding="async"
+                  />
+                  <figcaption>First, turn the preference on.</figcaption>
+               </figure>
+               <figure class="shot">
+                  <img
+                     src="images/tab-group.png"
+                     alt="The Tab group part of More options. Group name holds Work and Group color is set to Blue."
+                     width="885"
+                     height="187"
+                     loading="lazy"
+                     decoding="async"
+                  />
+                  <figcaption>
+                     Then name the group in the rule, under More options.
+                  </figcaption>
+               </figure>
+               <p>How grouping behaves:</p>
+               <ul>
+                  <li>
+                     A tab joins the group with that name in its own window. The
+                     group is created if it does not exist.
+                  </li>
+                  <li>
+                     Tabs are moved when they load a page. A tab you drag out of
+                     its group stays out until it loads a page again.
+                  </li>
+                  <li>
+                     Pinned tabs are left alone, because grouping a pinned tab
+                     would unpin it.
+                  </li>
+                  <li>
+                     Tabs that match no rule are never removed from a group.
+                  </li>
+               </ul>
+               <div class="example">
+                  <p class="example-title">Example</p>
+                  <p>
+                     To keep all work sites together without renaming them, give
+                     each site's rule the group name <code>Work</code> and the
+                     title <code>%title%</code>, which leaves the page's own
+                     title as it is.
+                  </p>
+               </div>
+
+               <!-- Step 7 -->
+               <h3 id="step-bookmarks">Step 7: Let bookmarks name your tabs</h3>
+               <p>
+                  With <strong>Use bookmark names</strong> turned on in
+                  <strong>Preferences</strong>, a page you have bookmarked takes
+                  its bookmark's name as the tab title. This happens before any
+                  rule is applied, so a bookmark's name beats a rule. It is on
+                  when you first install the extension; turn it off if you would
+                  rather have your rules decide.
+               </p>
+
+               <!-- Step 8 -->
+               <h3 id="step-regex">
+                  Step 8: Capture part of the address with a regular expression
+               </h3>
+               <p>
+                  This is the most flexible match type, for people who are
+                  comfortable with regular expressions. The expression is tested
+                  against the full page address. Text captured by round brackets
+                  can be used in the title as <code>$1</code>, <code>$2</code>,
+                  and so on up to <code>$9</code>.
+               </p>
+               <ol>
+                  <li>
+                     Open <strong>More options</strong> and set
+                     <strong>Match</strong> to
+                     <strong>A regular expression (advanced)</strong>.
+                  </li>
+                  <li>Type the expression in the first field.</li>
+                  <li>
+                     Use <code>$1</code> in <strong>Tab title</strong> where the
+                     captured text should go.
+                  </li>
+                  <li>
+                     Check the result with <strong>Try the rule</strong> (<a
+                        href="#step-test"
+                        >step 3</a
+                     >).
+                  </li>
+               </ol>
+               <div class="example">
+                  <p class="example-title">Example</p>
+                  <p>
+                     Expression:
+                     <code>^https://jira\.company\.com/browse/([A-Z]+-\d+)</code
+                     ><br />
+                     Tab title: <code>$1 - %title%</code><br />
+                     The page
+                     <code>https://jira.company.com/browse/PROJ-123</code>
+                     titled “Fix login” becomes “PROJ-123 - Fix login”.
+                  </p>
+               </div>
+               <figure class="shot">
+                  <img
+                     src="images/regex.png"
+                     alt="The complete rule form for the example. The Regular expression field holds the expression, Tab title holds $1 - %title%, Match is A regular expression (advanced) and Priority is 50. In Try the rule, the sample address ends in PROJ-123, the sample title is Fix login, and the resulting tab title reads PROJ-123 - Fix login."
+                     width="923"
+                     height="855"
+                     loading="lazy"
+                     decoding="async"
+                  />
+                  <figcaption>
+                     The example above in the rule form, checked with Try the
+                     rule.
+                  </figcaption>
+               </figure>
+               <p>
+                  An expression that is not valid is reported when you save the
+                  rule.
+               </p>
+
+               <!-- Managing rules -->
+               <h3 id="step-manage-rules">Step 9: Review your rules</h3>
+               <p>
+                  Rules are listed under <strong>Your rules</strong> section.
+                  The list shows a few rules at a time and scrolls when there
+                  are more. Each rule has these controls:
+               </p>
+               <figure class="shot">
+                  <img
+                     src="images/rules-list.png"
+                     alt="The Your rules list with six rules. Above it are a search box and two filters. Each row has an On checkbox, what the rule matches, its tab title, options such as Container: Work, its priority, and the buttons Edit, Duplicate, move up, move down and Delete."
+                     width="923"
+                     height="457"
+                     loading="lazy"
+                     decoding="async"
+                  />
+                  <figcaption>
+                     Your rules, with the search box and filters above the list.
+                  </figcaption>
+               </figure>
+               <ul>
+                  <li>
+                     <strong>On.</strong> Untick the box to switch a rule off
+                     without deleting it.
+                  </li>
+                  <li>
+                     <strong>Edit.</strong> Loads the rule into the form. Change
+                     anything, then choose <strong>Save changes</strong>, or
+                     <strong>Cancel</strong> to leave it as it was.
+                  </li>
+                  <li>
+                     <strong>Duplicate.</strong> Makes a copy just below the
+                     rule, as a starting point for a similar one.
+                  </li>
+                  <li>
+                     <strong>↑ and ↓.</strong> Change the order of rules that
+                     have the same priority.
+                  </li>
+                  <li>
+                     <strong>Delete.</strong> Removes the rule. Choose
+                     <strong>Undo</strong> in the message that appears to bring
+                     it back.
+                  </li>
+               </ul>
+               <p>
+                  With many rules, use the search box and the two filters above
+                  the list to find one by its website, title, group, match type
+                  or container.
+               </p>
+
+               <!-- Managing manual names -->
+               <h3 id="step-manage-names">
+                  Step 10: Review manually renamed tabs
+               </h3>
+               <p>
+                  Every tab you renamed with <strong>Rename Tab…</strong> is
+                  listed on the settings page under
+                  <strong>Manually renamed tabs</strong>, below your rules.
+               </p>
+               <figure class="shot">
+                  <img
+                     src="images/manual-list.png"
+                     alt="The Manually renamed tabs list with three entries. A round i button follows the description. The first address is a Google Sheets address with parts after a question mark and a hash sign; under it a note with an i button reads: Applies only while the parts after ? or # stay the same. The second entry is being edited: its page address and tab name are text fields, with Save and Cancel buttons. The other rows have Edit, Duplicate and Delete buttons."
+                     width="923"
+                     height="349"
+                     loading="lazy"
+                     decoding="async"
+                  />
+                  <figcaption>
+                     Manually renamed tabs. The first address has parts after ?
+                     or #, so it carries a note. The middle row is being edited.
+                  </figcaption>
+               </figure>
+               <ul>
+                  <li>
+                     <strong>Edit.</strong> Change the tab name, the page
+                     address, or both. Press <kbd>Enter</kbd> or choose
+                     <strong>Save</strong> to keep the change, or
+                     <kbd>Esc</kbd> to cancel. The address must be the page's
+                     full address, beginning with <code>https://</code>.
+                  </li>
+                  <li>
+                     <strong>Duplicate.</strong> Opens a copy just below, ready
+                     to edit. Give the copy a different page address and choose
+                     <strong>Save</strong>. Use this to give a similar name to
+                     another page without opening it first.
+                  </li>
+                  <li>
+                     <strong>Delete.</strong> The page goes back to its own
+                     title or to a matching rule. <strong>Undo</strong> brings
+                     the name back.
+                  </li>
+                  <li>
+                     <strong>Old names are forgotten.</strong> A name for a page
+                     you have not opened for 30 days is deleted. Change the
+                     number of days, or turn this off, in
+                     <a href="#preferences">Preferences</a>.
+                  </li>
+               </ul>
+
+               <div class="example" id="exact-addresses">
+                  <p class="example-title">
+                     Good to know: the whole address has to match
+                  </p>
+                  <p>
+                     A manual name applies to one exact page address, including
+                     anything after <code>?</code> or <code>#</code>. If that
+                     part changes, the name no longer applies.
+                  </p>
+                  <p>
+                     For example, a name given to
+                     <code
+                        >https://docs.google.com/spreadsheets/d/xxx/edit?gid=984582641#gid=984582641</code
+                     >
+                     stops applying when you open another sheet in the same
+                     file, because the number after <code>gid=</code> changes.
+                  </p>
+                  <p>
+                     On the settings page, every address in the list that has
+                     such parts carries a short note saying so. The same note
+                     appears under the address while you edit it. Choose the
+                     <strong>i</strong>
+                     button in the note, or the one next to the description, to
+                     read this explanation there.
+                  </p>
+                  <p>
+                     To name the page whatever comes after, use a rule instead:
+                     set
+                     <strong>Match</strong> to “Pages whose address starts
+                     with…” (<a href="#step-match">step 2</a>) and enter the
+                     part that stays the same, such as
+                     <code>https://docs.google.com/spreadsheets/d/xxx/</code>.
+                  </p>
+               </div>
+            </section>
+
+            <!-- ============================ REFERENCE ============================ -->
+            <!-- Precedence Section -->
+            <section id="which-title-wins" aria-labelledby="winsHeading">
+               <h2 id="winsHeading">Rule Precedence</h2>
+               <p>
+                  When more than one name could apply to a tab, Smart Tab
+                  Renamer uses the first of these that exists:
+               </p>
+               <ol>
+                  <li>
+                     The name you gave that page with
+                     <strong>Rename Tab…</strong>.
+                  </li>
+                  <li>
+                     The page's bookmark name, if
+                     <strong>Use bookmark names</strong> is on.
+                  </li>
+                  <li>The matching rule with the lowest priority number.</li>
+                  <li>The page's own title.</li>
+               </ol>
+            </section>
+
+            <!-- Preferences Section -->
+            <section id="preferences" aria-labelledby="prefsHeading">
+               <h2 id="prefsHeading">Preferences</h2>
+               <p>
+                  Preferences are on the settings page, below the rules. A
+                  change is saved as soon as you make it.
+               </p>
+               <div
+                  class="table-wrap"
+                  role="region"
+                  aria-labelledby="prefsCaption"
+                  tabindex="0"
+               >
+                  <table>
+                     <caption id="prefsCaption">
+                        Preferences and their starting values
+                     </caption>
+                     <thead>
+                        <tr>
+                           <th scope="col">Preference</th>
+                           <th scope="col">What it does</th>
+                           <th scope="col">Starts as</th>
+                        </tr>
+                     </thead>
+                     <tbody>
+                        <tr>
+                           <th scope="row">Use bookmark names</th>
+                           <td>
+                              A bookmarked page takes its bookmark's name,
+                              before any rule is applied.
+                           </td>
+                           <td>On</td>
+                        </tr>
+                        <tr>
+                           <th scope="row">
+                              Move matching tabs into tab groups
+                           </th>
+                           <td>
+                              Lets a rule name a tab group and moves matching
+                              tabs into it.
+                           </td>
+                           <td>Off</td>
+                        </tr>
+                        <tr>
+                           <th scope="row">Forget old manual tab names</th>
+                           <td>
+                              Deletes names for pages you have not opened for
+                              this many days. Enter 0 to keep them forever.
+                           </td>
+                           <td>30 days</td>
+                        </tr>
+                        <tr>
+                           <th scope="row">Debug logging</th>
+                           <td>
+                              Writes detailed messages to the browser console.
+                              See
+                              <a href="#troubleshooting">Troubleshooting</a>.
+                           </td>
+                           <td>Off</td>
+                        </tr>
+                     </tbody>
+                  </table>
+               </div>
+            </section>
+
+            <!-- Backup Section -->
+            <section id="backup" aria-labelledby="backupHeading">
+               <h2 id="backupHeading">Backup and reset</h2>
+               <ul>
+                  <li>
+                     <strong>Export</strong> saves your rules and preferences to
+                     a JSON file. Manually renamed tabs are not included.
+                  </li>
+                  <li>
+                     <strong>Import</strong> replaces your rules with the ones
+                     in an exported file. The file is checked first, and nothing
+                     is changed if it has a mistake in it.
+                  </li>
+                  <li>
+                     <strong>Reset</strong> deletes every rule and every
+                     manually renamed tab. You are asked to confirm first.
+                  </li>
+               </ul>
+            </section>
+
+            <!-- Troubleshooting Section -->
+            <section id="troubleshooting" aria-labelledby="troubleHeading">
+               <h2 id="troubleHeading">Troubleshooting</h2>
+
+               <h3>A tab is not renamed</h3>
+               <ul>
+                  <li>
+                     Check that the rule's <strong>On</strong> box is ticked.
+                  </li>
+                  <li>
+                     Paste the page's address into
+                     <strong>Try the rule</strong> (<a href="#step-test"
+                        >step 3</a
+                     >) to see whether the rule matches it.
+                  </li>
+                  <li>
+                     Another name may be winning. See
+                     <a href="#which-title-wins">Which title wins</a>.
+                  </li>
+                  <li>
+                     If the rule is limited to a container, check that the tab
+                     is in that container.
+                  </li>
+                  <li>
+                     A name given with <strong>Rename Tab…</strong>, and a rule
+                     set to <strong>One exact page</strong>, match the whole
+                     address. If the part after <code>?</code> or
+                     <code>#</code> has changed, they no longer match. See
+                     <a href="#exact-addresses">exact addresses</a>.
+                  </li>
+                  <li>
+                     Firefox's own pages, whose addresses begin with
+                     <code>about:</code>, and the Firefox Add-ons website cannot
+                     be renamed by any extension.
+                  </li>
+               </ul>
+
+               <h3>A rule's tab group does nothing</h3>
+               <ul>
+                  <li>
+                     Check that
+                     <strong>Move matching tabs into tab groups</strong> is on.
+                  </li>
+                  <li>Reload the tab. Tabs are moved when they load a page.</li>
+                  <li>Pinned tabs are never moved into a group.</li>
+               </ul>
+
+               <h3>A change is not saved</h3>
+               <p>
+                  If a change cannot be saved, a message appears at the top of
+                  the settings page, or in the rename popup. Reload the page and
+                  try again. If it keeps happening, turn on debug logging and
+                  report it.
+               </p>
+
+               <h3>Collect details for a bug report</h3>
+               <ol>
+                  <li>
+                     On the settings page, turn on
+                     <strong>Debug logging</strong> under
+                     <strong>Preferences</strong>.
+                     <figure class="shot">
+                        <img
+                           src="images/pref-debug.png"
+                           alt="The preference Debug logging, with its switch turned on."
+                           width="923"
+                           height="91"
+                           loading="lazy"
+                           decoding="async"
+                        />
+                        <figcaption>Debug logging, turned on.</figcaption>
+                     </figure>
+                  </li>
+                  <li>
+                     Open the Browser Console with
+                     <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd> (on a Mac,
+                     <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd>).
+                  </li>
+                  <li>Repeat what went wrong.</li>
+                  <li>
+                     Copy the lines that begin with
+                     <code>[SmartTabRenamer</code> into a
+                     <a
+                        href="https://github.com/navchandar/smart-tab-renamer/issues"
+                        >new issue on GitHub</a
+                     >.
+                  </li>
+                  <li>Turn <strong>Debug logging</strong> off again.</li>
+               </ol>
+               <p>
+                  Debug messages include the addresses and titles of your tabs.
+                  They are written only to your own browser's console and are
+                  never sent anywhere, but read them before you share them.
+               </p>
+               <div
+                  class="table-wrap"
+                  role="region"
+                  aria-labelledby="levelsCaption"
+                  tabindex="0"
+               >
+                  <table>
+                     <caption id="levelsCaption">
+                        Kinds of message the extension writes
+                     </caption>
+                     <thead>
+                        <tr>
+                           <th scope="col">Level</th>
+                           <th scope="col">Meaning</th>
+                           <th scope="col">Written</th>
+                        </tr>
+                     </thead>
+                     <tbody>
+                        <tr>
+                           <th scope="row">Error</th>
+                           <td>An action failed and did not complete.</td>
+                           <td>Always</td>
+                        </tr>
+                        <tr>
+                           <th scope="row">Warning</th>
+                           <td>
+                              Something went wrong, but a fallback was used and
+                              work continued.
+                           </td>
+                           <td>Always</td>
+                        </tr>
+                        <tr>
+                           <th scope="row">Info</th>
+                           <td>
+                              Occasional events, such as start-up or rules being
+                              reloaded.
+                           </td>
+                           <td>Always</td>
+                        </tr>
+                        <tr>
+                           <th scope="row">Debug</th>
+                           <td>
+                              Step-by-step detail, such as which rule renamed a
+                              tab.
+                           </td>
+                           <td>Only while Debug logging is on</td>
+                        </tr>
+                     </tbody>
+                  </table>
+               </div>
+            </section>
+
+            <!-- Permissions Section -->
+            <section id="permissions" aria-labelledby="permissionsHeading">
+               <h2 id="permissionsHeading">Permissions used</h2>
+               <p>Each permission is needed for one part of the extension.</p>
+               <ul>
+                  <li>
+                     <code>tabs</code>: to see a tab's address and title and to
+                     set its title.
+                  </li>
+                  <li>
+                     <code>storage</code>: to save rules, manual names and
+                     preferences.
+                  </li>
+                  <li>
+                     <code>menus</code>: to add the right-click menu entries.
+                  </li>
+                  <li>
+                     <code>contextualIdentities</code>: to read container names
+                     for container rules.
+                  </li>
+                  <li>
+                     <code>cookies</code>: required by Firefox to tell which
+                     container a tab is in.
+                  </li>
+                  <li>
+                     <code>bookmarks</code>: to read bookmark names for the
+                     bookmark names option.
+                  </li>
+                  <li>
+                     <code>tabGroups</code>: to read tab group names and move
+                     tabs into a group.
+                  </li>
+                  <li>
+                     Access to all websites: to keep the chosen title in place
+                     on any page.
+                  </li>
+               </ul>
+            </section>
+
+            <!-- Privacy Section -->
+            <section id="privacy" aria-labelledby="privacyHeading">
+               <h2 id="privacyHeading">Privacy</h2>
+               <p>
+                  Smart Tab Renamer collects no data. It has no analytics, no
+                  tracking and loads no remote scripts. Your rules and names are
+                  kept in Firefox's own extension storage. If you use Firefox
+                  Sync, they sync between your devices through your Firefox
+                  account.
+               </p>
+            </section>
+
+            <!-- About Section -->
+            <section id="about" aria-labelledby="aboutHeading">
+               <h2 id="aboutHeading">About</h2>
+               <dl>
+                  <dt>Maintained by</dt>
+                  <dd>
+                     <a href="https://navchandar.github.io/">Naveenchandar</a>
+                  </dd>
+                  <dt>Contributors</dt>
+                  <dd>
+                     <a
+                        href="https://github.com/navchandar/smart-tab-renamer/graphs/contributors"
+                        >Everyone who has contributed on GitHub</a
+                     >
+                  </dd>
+                  <dt>License</dt>
+                  <dd>
+                     <a
+                        href="https://github.com/navchandar/smart-tab-renamer/blob/main/LICENSE"
+                        >MIT License</a
+                     >
+                  </dd>
+                  <dt>Feedback</dt>
+                  <dd>
+                     <a
+                        href="https://github.com/navchandar/smart-tab-renamer/issues"
+                        >Report a problem or suggest a feature</a
+                     >
+                  </dd>
+               </dl>
+            </section>
+         </main>
+
+         <!-- Footer -->
+         <footer>
+            <h2 id="supportHeading">Support this project</h2>
+            <ul class="support-links" aria-labelledby="supportHeading">
+               <li>
+                  <a
+                     class="btn btn-secondary"
+                     href="https://paypal.me/navchandar/"
+                     >Donate with PayPal</a
+                  >
+               </li>
+               <li>
+                  <a
+                     class="btn btn-secondary"
+                     href="https://www.buymeacoffee.com/navchandar/"
+                     >Buy Me a Coffee</a
+                  >
+               </li>
+               <li>
+                  <a
+                     class="btn btn-secondary"
+                     href="https://ko-fi.com/navchandar/"
+                     >Support on Ko-fi</a
+                  >
+               </li>
+            </ul>
+            <p><a href="#main">Back to top</a></p>
+         </footer>
       </div>
-    </header>
-
-    <main id="main" tabindex="-1">
-      <!-- Overview Section -->
-      <section id="overview" aria-labelledby="overviewHeading">
-        <h2 id="overviewHeading">Overview</h2>
-        <p>
-          Many websites give their tabs long or changing titles: unread
-          counts, notifications, or the same name on every page. That makes
-          tabs hard to tell apart.
-          <strong>Smart Tab Renamer</strong> lets you decide what each tab is
-          called.
-        </p>
-        <p>There are two ways to use it, and most people only need these:</p>
-        <ul>
-          <li>
-            <strong>Rename one tab by hand.</strong> Right-click it, type a
-            name, done.
-          </li>
-          <li>
-            <strong>Write a rule.</strong> Name a website once and every tab
-            from it is renamed for you.
-          </li>
-        </ul>
-        <p>
-          The name you choose is kept when the page reloads and when the site
-          tries to change it back. Everything else on this page is optional
-          and can be learned one step at a time.
-        </p>
-      </section>
-
-      <!-- Install Section -->
-      <section id="install" aria-labelledby="installHeading">
-        <h2 id="installHeading">Install</h2>
-        <p>Smart Tab Renamer needs Firefox 142 or later.</p>
-        <ol>
-          <li>
-            Open the
-            <a target="_blank" href="https://github.com/navchandar/smart-tab-renamer/releases/latest">latest release on
-              GitHub</a>.
-          </li>
-          <li>
-            Download the file that ends in <code>.xpi</code> and open it with
-            Firefox.
-          </li>
-          <li>Confirm when Firefox asks to add the extension.</li>
-        </ol>
-
-        <h3>Try it without installing</h3>
-        <ol>
-          <li>
-            Download or clone the
-            <a target="_blank" href="https://github.com/navchandar/smart-tab-renamer/">source code</a>.
-          </li>
-          <li>
-            In Firefox, open
-            <code>about:debugging#/runtime/this-firefox</code>.
-          </li>
-          <li>
-            Choose <strong>Load Temporary Add-on…</strong> and select the file
-            <code>manifest.json</code>.
-          </li>
-        </ol>
-        <p>An add-on loaded this way is removed when Firefox is closed.</p>
-      </section>
-
-      <!-- ============================ BASICS ============================ -->
-      <section id="basics" aria-labelledby="basicsHeading">
-        <h2 id="basicsHeading">Basic Usage</h2>
-
-        <h3 id="rename-one-tab">Rename one tab</h3>
-        <ol>
-          <li>
-            Right-click the tab, or anywhere on the page, and choose
-            <strong>Rename Tab…</strong>. You can also click the Smart Tab
-            Renamer button in the toolbar.
-          </li>
-          <li>
-            Type the name and choose <strong>Apply</strong>, or press
-            <kbd>Enter</kbd>.
-          </li>
-        </ol>
-        <figure class="shot">
-          <img src="images/popup.png"
-            alt="The Rename Tab popup. A Tab name field holds the text Sprint board. Below it is the page address, which cannot be changed, followed by a note that the address has parts after a question mark or hash sign, so the name applies only while the whole address stays the same. The buttons are Remove name and Apply."
-            width="340" height="452" loading="lazy" decoding="async" />
-          <figcaption>
-            The rename popup. The note appears when the address has parts
-            after ? or #.
-          </figcaption>
-        </figure>
-        <p>
-          The name belongs to that exact page address and is used every time
-          you open the page. To go back to the page's own title, right-click
-          the tab and choose <strong>Clear Custom Name</strong>.
-        </p>
-        <p>
-          “Exact” includes anything after <code>?</code> or <code>#</code>
-          in the address. When the address has such parts, the popup says so,
-          because the name stops applying if they change. See
-          <a href="#exact-addresses">exact addresses</a> for what to do
-          instead.
-        </p>
-
-        <h3 id="first-rule">Rename every tab from a website</h3>
-        <p>
-          A rule does the renaming for you. First open the settings page:
-          click the toolbar button and choose
-          <strong>Open all rules and settings</strong>. (You can also go to
-          <code>about:addons</code>, choose Smart Tab Renamer, then
-          <strong>Preferences</strong>.)
-        </p>
-        <ol>
-          <li>
-            In <strong>Website</strong>, type the site, for example
-            <code>github.com</code>.
-          </li>
-          <li>
-            In <strong>Tab title</strong>, type the title you want, for
-            example <code>GitHub</code>.
-          </li>
-          <li>Choose <strong>Add rule</strong>.</li>
-        </ol>
-        <figure class="shot">
-          <img src="images/first-rule.png"
-            alt="The Add a rule form on the settings page. The Website field holds github.com and the Tab title field holds GitHub. A closed More options section and an Add rule button are below."
-            width="923" height="373" loading="lazy" decoding="async" />
-          <figcaption>
-            A first rule: the website, the title you want, then Add rule.
-          </figcaption>
-        </figure>
-        <p>
-          Every tab from that website now shows your title, including tabs
-          that are already open. The rule appears under
-          <strong>Your rules</strong> section.
-        </p>
-        <div class="example">
-          <p class="example-title">Shortcut</p>
-          <p>
-            To make a rule for the page you are on, right-click the tab and
-            choose <strong>Copy Rule From Current Tab…</strong>. The settings
-            page opens with the website and title already filled in.
-          </p>
-        </div>
-      </section>
-
-      <!-- ======================== GOING FURTHER ======================== -->
-      <section id="going-further" aria-labelledby="furtherHeading">
-        <h2 id="furtherHeading">Advanced Settings</h2>
-        <p>
-          Each step adds one idea, and you can stop after any of them. Steps 1
-          to 8 go from simplest to most advanced.
-        </p>
-
-        <!-- Step 1 -->
-        <h3 id="step-placeholders">
-          Step 1: Build a title from parts of the page
-        </h3>
-        <p>
-          A fixed title such as “GitHub” makes every tab from the site look
-          the same. A placeholder keeps part of the page in the title, so tabs
-          stay different.
-        </p>
-        <ol>
-          <li>Click in the <strong>Tab title</strong> field.</li>
-          <li>
-            Choose one of the buttons under it, such as
-            <strong>Page title</strong>. The placeholder is added where the
-            cursor is.
-          </li>
-        </ol>
-        <figure class="shot">
-          <img src="images/placeholders.png"
-            alt="The Tab title field holding GH: %title%. Under it, four buttons labelled Page title, Website name, Page path and Container name."
-            width="445" height="175" loading="lazy" decoding="async" />
-          <figcaption>
-            The buttons under Tab title insert a placeholder for you.
-          </figcaption>
-        </figure>
-        <div class="table-wrap" role="region" aria-labelledby="placeholdersCaption" tabindex="0">
-          <table>
-            <caption id="placeholdersCaption">
-              Placeholders you can use in a tab title
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Placeholder</th>
-                <th scope="col">Button</th>
-                <th scope="col">Replaced with</th>
-                <th scope="col">Example</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row"><code>%title%</code></th>
-                <td>Page title</td>
-                <td>The page's own title</td>
-                <td>Pull requests</td>
-              </tr>
-              <tr>
-                <th scope="row"><code>%hostname%</code></th>
-                <td>Website name</td>
-                <td>The website's address</td>
-                <td>github.com</td>
-              </tr>
-              <tr>
-                <th scope="row"><code>%path%</code></th>
-                <td>Page path</td>
-                <td>The part of the address after the website</td>
-                <td>/mozilla/web-ext</td>
-              </tr>
-              <tr>
-                <th scope="row"><code>%container%</code></th>
-                <td>Container name</td>
-                <td>The tab's container, or “Default”</td>
-                <td>Work</td>
-              </tr>
-              <tr>
-                <th scope="row"><code>%url%</code></th>
-                <td>(type it)</td>
-                <td>The full page address</td>
-                <td>https://github.com/mozilla/web-ext</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="example">
-          <p class="example-title">Example</p>
-          <p>
-            The title <code>GH: %title%</code> turns a page titled “Pull
-            requests” into “GH: Pull requests”, and a page titled “Issues”
-            into “GH: Issues”.
-          </p>
-        </div>
-
-        <!-- Step 2 -->
-        <h3 id="step-match">Step 2: Choose exactly which pages match</h3>
-        <p>
-          A new rule matches a whole website. To match more or fewer pages,
-          open <strong>More options</strong> in the rule form and change
-          <strong>Match</strong>. The first field's label and example change
-          to show what to type.
-        </p>
-        <figure class="shot">
-          <img src="images/match-options.png"
-            alt="The rule form with More options open. Match is set to Pages whose address starts with, so the first field is now labelled Address starts with and holds https://github.com/mozilla/. Container is Any Container and Priority is 20."
-            width="893" height="365" loading="lazy" decoding="async" />
-          <figcaption>
-            More options open, with Match set to an address prefix. Container
-            and Priority are next to it.
-          </figcaption>
-        </figure>
-        <div class="table-wrap" role="region" aria-labelledby="matchCaption" tabindex="0">
-          <table>
-            <caption id="matchCaption">
-              Ways a rule can match, from widest to narrowest
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Match</th>
-                <th scope="col">Which pages</th>
-                <th scope="col">What to type</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">A website and all its subdomains</th>
-                <td>
-                  The site and every address in front of it, such as
-                  <code>jira.company.com</code>
-                </td>
-                <td><code>*.company.com</code></td>
-              </tr>
-              <tr>
-                <th scope="row">A website</th>
-                <td>
-                  Every page on that one site, with or without
-                  <code>www.</code>
-                </td>
-                <td><code>github.com</code></td>
-              </tr>
-              <tr>
-                <th scope="row">Pages whose address starts with…</th>
-                <td>One section of a site</td>
-                <td><code>https://github.com/mozilla/</code></td>
-              </tr>
-              <tr>
-                <th scope="row">One exact page</th>
-                <td>Only that address</td>
-                <td><code>https://mail.google.com/mail/u/0/</code></td>
-              </tr>
-              <tr>
-                <th scope="row">A regular expression</th>
-                <td>
-                  Any address the expression matches. See
-                  <a href="#step-regex">step 8</a>.
-                </td>
-                <td><code>^https://.*\.example\.com/</code></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <p>
-          For the last three, type the full address, starting with
-          <code>https://</code>.
-        </p>
-        <p>
-          Addresses often carry URL parameters after <code>?</code> or
-          <code>#</code>, and those parts change as you move around a site.
-          When the address you type has them, a note appears under the field
-          and says what the rule will and will not match:
-        </p>
-        <ul>
-          <li>
-            <strong>One exact page</strong> matches only while the whole
-            address, including those parts, stays the same.
-          </li>
-          <li>
-            <strong>Pages whose address starts with…</strong> works best with
-            those parts left out, so that every page under the address
-            matches.
-          </li>
-          <li>
-            <strong>A website</strong> uses only the site. If you paste a
-            whole address, the note shows which site will be used.
-          </li>
-        </ul>
-        <figure class="shot">
-          <img src="images/address-hint.png"
-            alt="The Exact page address field holding a Google Sheets address that has parts after a question mark and a hash sign. A note under the field says the rule applies only while the whole address stays the same, and suggests the match type Pages whose address starts with."
-            width="445" height="235" loading="lazy" decoding="async" />
-          <figcaption>
-            The note that appears when an exact address has parts after ? or
-            #.
-          </figcaption>
-        </figure>
-
-        <!-- Step 3 -->
-        <h3 id="step-test">Step 3: Test a rule before you save it</h3>
-        <ol>
-          <li>
-            Fill in the rule, then open <strong>More options</strong> and find
-            <strong>Try the rule</strong>.
-          </li>
-          <li>
-            In <strong>Sample page address</strong>, paste the address of a
-            real page.
-          </li>
-          <li>
-            In <strong>Sample page title</strong>, type that page's title.
-          </li>
-        </ol>
-        <p>
-          <strong>Resulting tab title</strong> shows what the tab would be
-          called. It updates as you type, so you can adjust the title until it
-          reads the way you want.
-        </p>
-        <figure class="shot">
-          <img src="images/try-rule.png"
-            alt="The Try the rule section. The sample page address is https://github.com/mozilla/web-ext and the sample page title is web-ext: a command line tool. The resulting tab title reads Mozilla: web-ext: a command line tool."
-            width="885" height="179" loading="lazy" decoding="async" />
-          <figcaption>
-            Try the rule shows the title a real page would get.
-          </figcaption>
-        </figure>
-
-        <!-- Step 4 -->
-        <h3 id="step-priority">Step 4: Decide which rule wins</h3>
-        <p>
-          Two rules can match the same tab. Each rule has a
-          <strong>Priority</strong> number, and the rule with the
-          <em>lowest</em> number wins.
-        </p>
-        <p>
-          The number is set for you from the match type, so that a narrower
-          rule beats a wider one: one exact page is 10, an address prefix is
-          20, a website is 30, a website and its subdomains is 40, and a
-          regular expression is 50. You can type a different number under
-          <strong>More options</strong>.
-        </p>
-        <div class="example">
-          <p class="example-title">Example</p>
-          <p>
-            You have a rule for the website <code>github.com</code> with the
-            title <code>GitHub</code>, and a rule for addresses starting with
-            <code>https://github.com/mozilla/</code> with the title
-            <code>Mozilla: %title%</code>. Pages under
-            <code>/mozilla/</code> match both. The second rule wins, because
-            its priority (20) is lower than the first rule's (30).
-          </p>
-        </div>
-        <p>
-          When two matching rules have the same priority, the one higher in
-          the list wins. Use the <strong>↑</strong> and
-          <strong>↓</strong> buttons to change the order.
-        </p>
-
-        <!-- Step 5 -->
-        <h3 id="step-containers">
-          Step 5: Give one site different names per container
-        </h3>
-        <p>
-          If you use Firefox containers, a rule can apply to one container
-          only. This is how you tell apart two accounts on the same website.
-        </p>
-        <ol>
-          <li>Add a rule for the website as usual.</li>
-          <li>
-            Open <strong>More options</strong> and choose a
-            <strong>Container</strong>.
-          </li>
-          <li>
-            Add a second rule for the same website and another container.
-          </li>
-        </ol>
-        <div class="example">
-          <p class="example-title">Example</p>
-          <p>
-            Two rules for <code>mail.google.com</code>: one for the container
-            “Work” with the title <code>Work Mail</code>, and one for
-            “Personal” with the title <code>Personal Mail</code>. Or use a
-            single rule for any container with the title
-            <code>%container% Mail</code>.
-          </p>
-        </div>
-
-        <!-- Step 6 -->
-        <h3 id="step-groups">Step 6: Sort tabs into tab groups</h3>
-        <p>
-          A rule can also move its tabs into a Firefox tab group. This is off
-          until you turn it on.
-        </p>
-        <ol>
-          <li>
-            On the settings page, under <strong>Preferences</strong>, turn on
-            <strong>Move matching tabs into tab groups</strong>.
-          </li>
-          <li>
-            Add or edit a rule, open <strong>More options</strong>, and type a
-            <strong>Group name</strong>. Groups that are open now are
-            suggested as you type.
-          </li>
-          <li>Pick a <strong>Group color</strong> and save the rule.</li>
-        </ol>
-        <figure class="shot">
-          <img src="images/pref-tab-groups.png"
-            alt="The preference Move matching tabs into tab groups, with its switch turned on." width="923" height="91"
-            loading="lazy" decoding="async" />
-          <figcaption>First, turn the preference on.</figcaption>
-        </figure>
-        <figure class="shot">
-          <img src="images/tab-group.png"
-            alt="The Tab group part of More options. Group name holds Work and Group color is set to Blue." width="885"
-            height="187" loading="lazy" decoding="async" />
-          <figcaption>
-            Then name the group in the rule, under More options.
-          </figcaption>
-        </figure>
-        <p>How grouping behaves:</p>
-        <ul>
-          <li>
-            A tab joins the group with that name in its own window. The group
-            is created if it does not exist.
-          </li>
-          <li>
-            Tabs are moved when they load a page. A tab you drag out of its
-            group stays out until it loads a page again.
-          </li>
-          <li>
-            Pinned tabs are left alone, because grouping a pinned tab would
-            unpin it.
-          </li>
-          <li>Tabs that match no rule are never removed from a group.</li>
-        </ul>
-        <div class="example">
-          <p class="example-title">Example</p>
-          <p>
-            To keep all work sites together without renaming them, give each
-            site's rule the group name <code>Work</code> and the title
-            <code>%title%</code>, which leaves the page's own title as it is.
-          </p>
-        </div>
-
-        <!-- Step 7 -->
-        <h3 id="step-bookmarks">Step 7: Let bookmarks name your tabs</h3>
-        <p>
-          With <strong>Use bookmark names</strong> turned on in
-          <strong>Preferences</strong>, a page you have bookmarked takes its
-          bookmark's name as the tab title. This happens before any rule is
-          applied, so a bookmark's name beats a rule. It is on when you first
-          install the extension; turn it off if you would rather have your
-          rules decide.
-        </p>
-
-        <!-- Step 8 -->
-        <h3 id="step-regex">
-          Step 8: Capture part of the address with a regular expression
-        </h3>
-        <p>
-          This is the most flexible match type, for people who are comfortable
-          with regular expressions. The expression is tested against the full
-          page address. Text captured by round brackets can be used in the
-          title as <code>$1</code>, <code>$2</code>, and so on up to
-          <code>$9</code>.
-        </p>
-        <ol>
-          <li>
-            Open <strong>More options</strong> and set
-            <strong>Match</strong> to
-            <strong>A regular expression (advanced)</strong>.
-          </li>
-          <li>Type the expression in the first field.</li>
-          <li>
-            Use <code>$1</code> in <strong>Tab title</strong> where the
-            captured text should go.
-          </li>
-          <li>
-            Check the result with <strong>Try the rule</strong> (<a href="#step-test">step 3</a>).
-          </li>
-        </ol>
-        <div class="example">
-          <p class="example-title">Example</p>
-          <p>
-            Expression:
-            <code>^https://jira\.company\.com/browse/([A-Z]+-\d+)</code><br />
-            Tab title: <code>$1 - %title%</code><br />
-            The page <code>https://jira.company.com/browse/PROJ-123</code>
-            titled “Fix login” becomes “PROJ-123 - Fix login”.
-          </p>
-        </div>
-        <figure class="shot">
-          <img src="images/regex.png"
-            alt="The complete rule form for the example. The Regular expression field holds the expression, Tab title holds $1 - %title%, Match is A regular expression (advanced) and Priority is 50. In Try the rule, the sample address ends in PROJ-123, the sample title is Fix login, and the resulting tab title reads PROJ-123 - Fix login."
-            width="923" height="855" loading="lazy" decoding="async" />
-          <figcaption>
-            The example above in the rule form, checked with Try the rule.
-          </figcaption>
-        </figure>
-        <p>
-          An expression that is not valid is reported when you save the rule.
-        </p>
-
-        <!-- Managing rules -->
-        <h3 id="step-manage-rules">Step 9: Review your rules</h3>
-        <p>
-          Rules are listed under <strong>Your rules</strong> section. The list shows a
-          few rules at a time and scrolls when there are more. Each rule has
-          these controls:
-        </p>
-        <figure class="shot">
-          <img src="images/rules-list.png"
-            alt="The Your rules list with six rules. Above it are a search box and two filters. Each row has an On checkbox, what the rule matches, its tab title, options such as Container: Work, its priority, and the buttons Edit, Duplicate, move up, move down and Delete."
-            width="923" height="457" loading="lazy" decoding="async" />
-          <figcaption>
-            Your rules, with the search box and filters above the list.
-          </figcaption>
-        </figure>
-        <ul>
-          <li>
-            <strong>On.</strong> Untick the box to switch a rule off without
-            deleting it.
-          </li>
-          <li>
-            <strong>Edit.</strong> Loads the rule into the form. Change
-            anything, then choose <strong>Save changes</strong>, or
-            <strong>Cancel</strong> to leave it as it was.
-          </li>
-          <li>
-            <strong>Duplicate.</strong> Makes a copy just below the rule, as a
-            starting point for a similar one.
-          </li>
-          <li>
-            <strong>↑ and ↓.</strong> Change the order of rules that have the
-            same priority.
-          </li>
-          <li>
-            <strong>Delete.</strong> Removes the rule. Choose
-            <strong>Undo</strong> in the message that appears to bring it
-            back.
-          </li>
-        </ul>
-        <p>
-          With many rules, use the search box and the two filters above the
-          list to find one by its website, title, group, match type or
-          container.
-        </p>
-
-        <!-- Managing manual names -->
-        <h3 id="step-manage-names">
-          Step 10: Review manually renamed tabs
-        </h3>
-        <p>
-          Every tab you renamed with <strong>Rename Tab…</strong> is listed on
-          the settings page under <strong>Manually renamed tabs</strong>,
-          below your rules.
-        </p>
-        <figure class="shot">
-          <img src="images/manual-list.png"
-            alt="The Manually renamed tabs list with three entries. A round i button follows the description. The first address is a Google Sheets address with parts after a question mark and a hash sign; under it a note with an i button reads: Applies only while the parts after ? or # stay the same. The second entry is being edited: its page address and tab name are text fields, with Save and Cancel buttons. The other rows have Edit, Duplicate and Delete buttons."
-            width="923" height="349" loading="lazy" decoding="async" />
-          <figcaption>
-            Manually renamed tabs. The first address has parts after ? or #,
-            so it carries a note. The middle row is being edited.
-          </figcaption>
-        </figure>
-        <ul>
-          <li>
-            <strong>Edit.</strong> Change the tab name, the page address, or
-            both. Press <kbd>Enter</kbd> or choose <strong>Save</strong> to
-            keep the change, or <kbd>Esc</kbd> to cancel. The address must be
-            the page's full address, beginning with <code>https://</code>.
-          </li>
-          <li>
-            <strong>Duplicate.</strong> Opens a copy just below, ready to
-            edit. Give the copy a different page address and choose
-            <strong>Save</strong>. Use this to give a similar name to another
-            page without opening it first.
-          </li>
-          <li>
-            <strong>Delete.</strong> The page goes back to its own title or to
-            a matching rule. <strong>Undo</strong> brings the name back.
-          </li>
-          <li>
-            <strong>Old names are forgotten.</strong> A name for a page you
-            have not opened for 30 days is deleted. Change the number of days,
-            or turn this off, in <a href="#preferences">Preferences</a>.
-          </li>
-        </ul>
-
-        <div class="example" id="exact-addresses">
-          <p class="example-title">
-            Good to know: the whole address has to match
-          </p>
-          <p>
-            A manual name applies to one exact page address, including
-            anything after <code>?</code> or <code>#</code>. If that part
-            changes, the name no longer applies.
-          </p>
-          <p>
-            For example, a name given to
-            <code>https://docs.google.com/spreadsheets/d/xxx/edit?gid=984582641#gid=984582641</code>
-            stops applying when you open another sheet in the same file,
-            because the number after <code>gid=</code> changes.
-          </p>
-          <p>
-            On the settings page, every address in the list that has such
-            parts carries a short note saying so. The same note appears under
-            the address while you edit it. Choose the <strong>i</strong>
-            button in the note, or the one next to the description, to read
-            this explanation there.
-          </p>
-          <p>
-            To name the page whatever comes after, use a rule instead: set
-            <strong>Match</strong> to “Pages whose address starts with…” (<a href="#step-match">step 2</a>) and enter
-            the part that stays the same, such as
-            <code>https://docs.google.com/spreadsheets/d/xxx/</code>.
-          </p>
-        </div>
-      </section>
-
-      <!-- ============================ REFERENCE ============================ -->
-      <!-- Precedence Section -->
-      <section id="which-title-wins" aria-labelledby="winsHeading">
-        <h2 id="winsHeading">Rule Precedence</h2>
-        <p>
-          When more than one name could apply to a tab, Smart Tab Renamer uses
-          the first of these that exists:
-        </p>
-        <ol>
-          <li>
-            The name you gave that page with <strong>Rename Tab…</strong>.
-          </li>
-          <li>
-            The page's bookmark name, if
-            <strong>Use bookmark names</strong> is on.
-          </li>
-          <li>The matching rule with the lowest priority number.</li>
-          <li>The page's own title.</li>
-        </ol>
-      </section>
-
-      <!-- Preferences Section -->
-      <section id="preferences" aria-labelledby="prefsHeading">
-        <h2 id="prefsHeading">Preferences</h2>
-        <p>
-          Preferences are on the settings page, below the rules. A change is
-          saved as soon as you make it.
-        </p>
-        <div class="table-wrap" role="region" aria-labelledby="prefsCaption" tabindex="0">
-          <table>
-            <caption id="prefsCaption">
-              Preferences and their starting values
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Preference</th>
-                <th scope="col">What it does</th>
-                <th scope="col">Starts as</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">Use bookmark names</th>
-                <td>
-                  A bookmarked page takes its bookmark's name, before any rule
-                  is applied.
-                </td>
-                <td>On</td>
-              </tr>
-              <tr>
-                <th scope="row">Move matching tabs into tab groups</th>
-                <td>
-                  Lets a rule name a tab group and moves matching tabs into
-                  it.
-                </td>
-                <td>Off</td>
-              </tr>
-              <tr>
-                <th scope="row">Forget old manual tab names</th>
-                <td>
-                  Deletes names for pages you have not opened for this many
-                  days. Enter 0 to keep them forever.
-                </td>
-                <td>30 days</td>
-              </tr>
-              <tr>
-                <th scope="row">Debug logging</th>
-                <td>
-                  Writes detailed messages to the browser console. See
-                  <a href="#troubleshooting">Troubleshooting</a>.
-                </td>
-                <td>Off</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- Backup Section -->
-      <section id="backup" aria-labelledby="backupHeading">
-        <h2 id="backupHeading">Backup and reset</h2>
-        <ul>
-          <li>
-            <strong>Export</strong> saves your rules and preferences to a JSON
-            file. Manually renamed tabs are not included.
-          </li>
-          <li>
-            <strong>Import</strong> replaces your rules with the ones in an
-            exported file. The file is checked first, and nothing is changed
-            if it has a mistake in it.
-          </li>
-          <li>
-            <strong>Reset</strong> deletes every rule and every manually
-            renamed tab. You are asked to confirm first.
-          </li>
-        </ul>
-      </section>
-
-      <!-- Troubleshooting Section -->
-      <section id="troubleshooting" aria-labelledby="troubleHeading">
-        <h2 id="troubleHeading">Troubleshooting</h2>
-
-        <h3>A tab is not renamed</h3>
-        <ul>
-          <li>Check that the rule's <strong>On</strong> box is ticked.</li>
-          <li>
-            Paste the page's address into <strong>Try the rule</strong> (<a href="#step-test">step 3</a>) to see whether
-            the rule matches it.
-          </li>
-          <li>
-            Another name may be winning. See
-            <a href="#which-title-wins">Which title wins</a>.
-          </li>
-          <li>
-            If the rule is limited to a container, check that the tab is in
-            that container.
-          </li>
-          <li>
-            A name given with <strong>Rename Tab…</strong>, and a rule set to
-            <strong>One exact page</strong>, match the whole address. If the
-            part after <code>?</code> or <code>#</code> has changed, they no
-            longer match. See <a href="#exact-addresses">exact addresses</a>.
-          </li>
-          <li>
-            Firefox's own pages, whose addresses begin with
-            <code>about:</code>, and the Firefox Add-ons website cannot be
-            renamed by any extension.
-          </li>
-        </ul>
-
-        <h3>A rule's tab group does nothing</h3>
-        <ul>
-          <li>
-            Check that <strong>Move matching tabs into tab groups</strong> is
-            on.
-          </li>
-          <li>Reload the tab. Tabs are moved when they load a page.</li>
-          <li>Pinned tabs are never moved into a group.</li>
-        </ul>
-
-        <h3>A change is not saved</h3>
-        <p>
-          If a change cannot be saved, a message appears at the top of the
-          settings page, or in the rename popup. Reload the page and try
-          again. If it keeps happening, turn on debug logging and report it.
-        </p>
-
-        <h3>Collect details for a bug report</h3>
-        <ol>
-          <li>
-            On the settings page, turn on <strong>Debug logging</strong> under
-            <strong>Preferences</strong>.
-            <figure class="shot">
-              <img src="images/pref-debug.png" alt="The preference Debug logging, with its switch turned on."
-                width="923" height="91" loading="lazy" decoding="async" />
-              <figcaption>Debug logging, turned on.</figcaption>
-            </figure>
-          </li>
-          <li>
-            Open the Browser Console with
-            <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd> (on a Mac,
-            <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd>).
-          </li>
-          <li>Repeat what went wrong.</li>
-          <li>
-            Copy the lines that begin with
-            <code>[SmartTabRenamer</code> into a
-            <a href="https://github.com/navchandar/smart-tab-renamer/issues">new issue on GitHub</a>.
-          </li>
-          <li>Turn <strong>Debug logging</strong> off again.</li>
-        </ol>
-        <p>
-          Debug messages include the addresses and titles of your tabs. They
-          are written only to your own browser's console and are never sent
-          anywhere, but read them before you share them.
-        </p>
-        <div class="table-wrap" role="region" aria-labelledby="levelsCaption" tabindex="0">
-          <table>
-            <caption id="levelsCaption">
-              Kinds of message the extension writes
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Level</th>
-                <th scope="col">Meaning</th>
-                <th scope="col">Written</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">Error</th>
-                <td>An action failed and did not complete.</td>
-                <td>Always</td>
-              </tr>
-              <tr>
-                <th scope="row">Warning</th>
-                <td>
-                  Something went wrong, but a fallback was used and work
-                  continued.
-                </td>
-                <td>Always</td>
-              </tr>
-              <tr>
-                <th scope="row">Info</th>
-                <td>
-                  Occasional events, such as start-up or rules being reloaded.
-                </td>
-                <td>Always</td>
-              </tr>
-              <tr>
-                <th scope="row">Debug</th>
-                <td>
-                  Step-by-step detail, such as which rule renamed a tab.
-                </td>
-                <td>Only while Debug logging is on</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- Permissions Section -->
-      <section id="permissions" aria-labelledby="permissionsHeading">
-        <h2 id="permissionsHeading">Permissions used</h2>
-        <p>Each permission is needed for one part of the extension.</p>
-        <ul>
-          <li>
-            <code>tabs</code>: to see a tab's address and title and to set its
-            title.
-          </li>
-          <li>
-            <code>storage</code>: to save rules, manual names and preferences.
-          </li>
-          <li><code>menus</code>: to add the right-click menu entries.</li>
-          <li>
-            <code>contextualIdentities</code>: to read container names for
-            container rules.
-          </li>
-          <li>
-            <code>cookies</code>: required by Firefox to tell which container
-            a tab is in.
-          </li>
-          <li>
-            <code>bookmarks</code>: to read bookmark names for the bookmark
-            names option.
-          </li>
-          <li>
-            <code>tabGroups</code>: to read tab group names and move tabs into
-            a group.
-          </li>
-          <li>
-            Access to all websites: to keep the chosen title in place on any
-            page.
-          </li>
-        </ul>
-      </section>
-
-      <!-- Privacy Section -->
-      <section id="privacy" aria-labelledby="privacyHeading">
-        <h2 id="privacyHeading">Privacy</h2>
-        <p>
-          Smart Tab Renamer collects no data. It has no analytics, no tracking
-          and loads no remote scripts. Your rules and names are kept in
-          Firefox's own extension storage. If you use Firefox Sync, they sync
-          between your devices through your Firefox account.
-        </p>
-      </section>
-
-      <!-- About Section -->
-      <section id="about" aria-labelledby="aboutHeading">
-        <h2 id="aboutHeading">About</h2>
-        <dl>
-          <dt>Maintained by</dt>
-          <dd><a href="https://navchandar.github.io/">Naveenchandar</a></dd>
-          <dt>Contributors</dt>
-          <dd>
-            <a href="https://github.com/navchandar/smart-tab-renamer/graphs/contributors">Everyone who has contributed
-              on GitHub</a>
-          </dd>
-          <dt>License</dt>
-          <dd>
-            <a href="https://github.com/navchandar/smart-tab-renamer/blob/main/LICENSE">MIT License</a>
-          </dd>
-          <dt>Feedback</dt>
-          <dd>
-            <a href="https://github.com/navchandar/smart-tab-renamer/issues">Report a problem or suggest a feature</a>
-          </dd>
-        </dl>
-      </section>
-    </main>
-
-    <!-- Footer -->
-    <footer>
-      <h2 id="supportHeading">Support this project</h2>
-      <ul class="support-links" aria-labelledby="supportHeading">
-        <li>
-          <a class="btn btn-secondary" href="https://paypal.me/navchandar/">Donate with PayPal</a>
-        </li>
-        <li>
-          <a class="btn btn-secondary" href="https://www.buymeacoffee.com/navchandar/">Buy Me a Coffee</a>
-        </li>
-        <li>
-          <a class="btn btn-secondary" href="https://ko-fi.com/navchandar/">Support on Ko-fi</a>
-        </li>
-      </ul>
-      <p><a href="#main">Back to top</a></p>
-    </footer>
-  </div>
-</body>
-
+   </body>
 </html>
