@@ -16,9 +16,7 @@
           <img src="../icons/icon.svg" alt="Logo" class="logo" />
           <div>
             <h1>Smart Tab Renamer</h1>
-            <p class="subtitle">
-              Fast, persistent tab title automation &amp; organization
-            </p>
+            <p class="subtitle">Automatically rename and organize your tabs</p>
           </div>
         </div>
         <div class="header-right">
@@ -213,8 +211,8 @@
                     aria-describedby="rulePriorityHelp"
                   />
                   <p class="field-help" id="rulePriorityHelp">
-                    When several rules match a tab, the lowest number wins. Set
-                    for you from the match type.
+                    If more than one rule matches a tab, the lowest number
+                    wins. We set this for you, but you can change it.
                   </p>
                 </div>
               </div>
@@ -264,11 +262,10 @@
               <fieldset class="option-fieldset" id="titleReplacementsFieldset">
                 <legend>Find and replace in the page title</legend>
                 <p class="field-help" id="titleReplacementsHelp">
-                  Changes what the site called the page before your tab title is
-                  built. Use with <strong>Page title</strong> in Tab title
-                  above. Steps run in order, top to bottom. Leave
-                  <strong>Replace with</strong> blank to remove the matched
-                  text.
+                  Edits the page's own title before it's used as
+                  <strong>Page title</strong> above. Add a step to find text
+                  and replace it, or leave <strong>Replace with</strong> blank
+                  to remove it. Steps run top to bottom.
                 </p>
                 <div id="titleReplacementsList"></div>
                 <button

@@ -219,10 +219,9 @@
     if (!tabGroupsSupported) {
       note = "Tab groups are not available in this browser.";
     } else if (existing) {
-      note = `Tab grouping is turned off, so this rule's group "${existing}" is not applied. Turn on "Move matching tabs into tab groups" in Preferences to use it.`;
+      note = `Tab grouping is off, so the group "${existing}" won't be used. Turn it on in Preferences.`;
     } else {
-      note =
-        'Tab grouping is turned off. Turn on "Move matching tabs into tab groups" in Preferences to give rules a tab group.';
+      note = "Tab grouping is off. Turn it on in Preferences to use tab groups.";
     }
     $("groupOffText").textContent = note;
   }
@@ -799,7 +798,7 @@
         }
       } else if (btn.classList.contains("btn-dup")) {
         const clone = structuredClone(rule);
-        clone.id = "rule-" + Date.now();
+        clone.id = "rule-" + crypto.randomUUID();
         clone.replacement += " (Copy)";
         rulesList.splice(idx + 1, 0, clone);
         await persistAndSync();

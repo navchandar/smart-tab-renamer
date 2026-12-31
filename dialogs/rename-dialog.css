@@ -14,16 +14,16 @@
   --text-main: #0f172a;
   --text-muted: #3f4b5e;
 
-  --accent-primary: #075985;
-  --accent-from: #075985;
-  --accent-to: #1e40af;
+  --accent-primary: #4338ca;
+  --accent-from: #4338ca;
+  --accent-to: #5b21b6;
   --on-accent: #ffffff;
-  --accent-soft: #f0f9ff;
-  --focus-ring: #1d4ed8;
+  --accent-soft: #eef2ff;
+  --focus-ring: #4338ca;
 
-  --badge-bg: #e0f2fe;
-  --badge-text: #0c4a6e;
-  --badge-border: #7dd3fc;
+  --badge-bg: #eef2ff;
+  --badge-text: #3730a3;
+  --badge-border: #818cf8;
 
   --danger-text: #991b1b;
 
@@ -42,16 +42,16 @@
     --text-main: #f8fafc;
     --text-muted: #cbd5e1;
 
-    --accent-primary: #7dd3fc;
-    --accent-from: #38bdf8;
-    --accent-to: #60a5fa;
+    --accent-primary: #a5b4fc;
+    --accent-from: #a78bfa;
+    --accent-to: #c4b5fd;
     --on-accent: #020617;
-    --accent-soft: #16283d;
-    --focus-ring: #7dd3fc;
+    --accent-soft: #221c42;
+    --focus-ring: #a5b4fc;
 
-    --badge-bg: #16324a;
-    --badge-text: #bae6fd;
-    --badge-border: #0369a1;
+    --badge-bg: #312e81;
+    --badge-text: #c7d2fe;
+    --badge-border: #6366f1;
 
     --danger-text: #fca5a5;
 
@@ -306,7 +306,8 @@ input:disabled,
   border-radius: 4px;
 }
 
-.footer-links a::after {
+/* Only the main link gets the arrow, not the icon links below it */
+.footer-links > a::after {
   content: " →";
 }
 
@@ -332,10 +333,6 @@ input:disabled,
 .icon-link:hover {
   background: var(--accent-soft);
   color: var(--accent-primary);
-}
-
-.icon-link::after {
-  content: none;
 }
 
 .icon-link svg {
